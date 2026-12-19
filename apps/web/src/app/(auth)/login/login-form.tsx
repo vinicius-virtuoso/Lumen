@@ -18,7 +18,7 @@ export function LoginForm({ demo }: { demo: boolean }) {
   const error = signInState?.error ?? demoState?.error;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-4">
       <form action={signInAction} className="flex flex-col gap-5">
         <div>
           <label htmlFor="email" className={fieldLabel}>

@@ -36,3 +36,18 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: pnpm test:int
+      # The tests run through ts-jest; production runs the tsc output. Boot that output once, so a build that
+      # compiles but cannot start (for example missing decorator metadata) fails here and not on the server.
+      - name: Boot the compiled API
+        env:
+          DATABASE_URL: postgres://lumen:lumen@localhost:5434/lumen_test
+          JWT_ACCESS_SECRET: ci-secret-ci-secret-ci-secret-ci-secret-ci
+          REPORT_PROVIDER: demo
+          DEMO_MODE: "true"
+          API_PORT: "3001"
+        run: |
+          cd apps/api
+          node dist/db/migrate.js
+          node dist/main.js &
+          for i in $(seq 1 30); do curl -sf http://localhost:3001/health && break; sleep 1; done
+          curl -sf http://localhost:3001/health

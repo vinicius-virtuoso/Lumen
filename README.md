@@ -1,0 +1,116 @@
+# Lumen — portal de relatórios com permissões
+
+Portal web em que **administradores e gestores** cadastram relatórios, decidem **quem pode ver cada um** (por grupo e por usuário) e acompanham as **atualizações de dados**; cada pessoa vê só o que foi liberado para ela.
+
+É um projeto de portfólio. A demonstração usa **dados sintéticos** e funciona **sem conta no Power BI, sem Microsoft e sem cartão de crédito**. Um conector para o Power BI está implementado, mas **desligado e não validado** (veja [Power BI](#power-bi-implementado-não-validado)).
+
+| | |
+|---|---|
+| ![Login com as três contas de demonstração](docs/screenshots/login.jpg) | ![Relatório com indicador, gráfico de linha e de barras](docs/screenshots/relatorio.jpg) |
+| ![Painel de permissões de um relatório](docs/screenshots/permissoes.jpg) | ![Agendamento e histórico de atualizações](docs/screenshots/atualizacoes.jpg) |
+
+## O que ele faz
+
+- **Três papéis**: administrador, gestor e usuário.
+- **Permissão por grupo e individual.** Um usuário vê um relatório se ele **ou algum grupo dele** tiver acesso (a soma dos dois). Não existe "negar": só liberar e remover.
+- **Relatórios**: cadastrar, editar, ativar e desativar. Um relatório desativado some para todos, até para quem tem acesso.
+- **Atualizações de dados**: agendamento diário ou semanal (hora em UTC), "atualizar agora" e histórico de execuções. Com o provedor de demonstração toda atualização é marcada como **simulado**.
+- **Grupos e usuários**: gestores montam grupos; só administradores criam contas, mudam perfis e excluem. O último administrador não pode ser removido nem rebaixado.
+- **Auditoria**: mudanças de permissão, de relatórios, de grupos e de usuários ficam registradas (quem, quando, o quê).
+- **Demonstração pública**: três botões entram como administrador, gestor ou usuário sem senha, e os dados voltam ao estado inicial de tempos em tempos.
+
+| Papel | Relatórios | Grupos e permissões | Atualizações e auditoria | Usuários |
+|---|---|---|---|---|
+| Usuário | só os liberados | — | — | — |
+| Gestor | todos | gerencia | gerencia | só lê (para escolher quem liberar) |
+| Administrador | todos | gerencia | gerencia | gerencia |
+
+## Arquitetura
+
+```
+ navegador ──► Next.js 16 (Vercel) ──► API NestJS 11 (Render) ──► PostgreSQL 16 (Neon)
+   cookies          BFF: guarda os tokens            │
+   httpOnly         em cookies e chama a API         ▼
+                    com Authorization: Bearer   ReportProvider
+                                                ├─ demo      (ativo: dados sintéticos)
+                                                └─ powerbi   (opcional, desligado)
+```
+
+- **Monorepo** pnpm + Turborepo: `apps/api`, `apps/web`, `packages/shared` (esquemas zod e papéis, usados pelos dois lados).
+- **Next.js como BFF.** O navegador nunca fala com a API: o servidor do Next guarda os tokens em cookies `httpOnly`, renova o token de acesso em silêncio (`proxy.ts`) e repassa as chamadas. Isso evita CORS e cookies entre domínios.
+- **Provedor plugável.** `ReportProvider` esconde de onde vem o conteúdo de um relatório e como ele é atualizado. `REPORT_PROVIDER=demo` (padrão) ou `powerbi`. Um valor desconhecido faz a API falhar na subida.
+- **Um único lugar decide o acesso.** `PermissionsService` monta a condição SQL de "quem vê o quê" e a usa na listagem, no detalhe e na visualização.
+- **Interface**: tema escuro com âmbar; cartões, tabelas e gráficos são superfícies sólidas e só os controles (botões, campos, seletores, diálogos, avisos) usam o [Liquid Glass UI](https://liquidglass.onemorethink.dev/) (MIT), copiado para `apps/web/src/components/liquid-glass` sem alterações.
+
+## Decisões de segurança
+
+- **Senhas** com Argon2id. As contas de demonstração têm uma senha aleatória descartada: só entram pelo botão, e a rota `POST /auth/demo` responde 404 a menos que `DEMO_MODE=true`.
+- **Sessão**: token de acesso JWT de 15 minutos e token de renovação opaco que **gira a cada uso**. Reusar um token já girado é tratado como roubo e **revoga a sessão inteira** (família). Só o hash SHA-256 do token fica no banco; os vencidos são apagados por uma rotina diária.
+- **O usuário é relido do banco em cada requisição**: trocar o perfil ou excluir uma conta vale na hora, não só quando o token vence.
+- **Cookies** `httpOnly`, `SameSite=Lax` e `Secure` em produção.
+- **Sem pistas para quem tenta adivinhar**: relatório inexistente e relatório sem permissão respondem exatamente o mesmo 404; um id que não é UUID responde 400.
+- **Limite de tentativas**: 5 logins por minuto por IP (e limite global por IP), `helmet` nos cabeçalhos. `TRUST_PROXY_HOPS` faz o limite contar o IP real atrás de um proxy.
+- **A API é a autoridade.** O Next só decide para onde mandar a pessoa (redirecionamentos por papel); toda leitura e escrita é autorizada de novo na API. O token só é lido sem checar assinatura no `proxy.ts`, para escolher redirecionamentos; as páginas perguntam à API quem é o usuário.
+- **Auditoria** de quem mudou o quê e quando; repetir uma ação que não muda nada (liberar quem já tem acesso) não gera registro. Os registros não têm chave estrangeira, então sobrevivem à exclusão do usuário ou do grupo.
+- **Segredos só por variável de ambiente**; `.env` está no `.gitignore` e `.env.example` não tem valores reais.
+- **Demonstração**: o reset apaga e recria os dados, por isso **recusa rodar** se `DEMO_MODE` não for `true`.
+
+## Power BI: implementado, não validado
+
+`apps/api/src/providers/powerbi.provider.ts` usa a API REST do Power BI (conta de serviço, "app owns data"): lê o relatório, gera o token de incorporação e dispara a atualização do dataset. Os endpoints do Power BI foram conferidos na documentação oficial da Microsoft; o endereço de login do Azure AD segue o fluxo padrão de credenciais de cliente e não foi reconferido.
+
+**Ele nunca foi executado contra um tenant real.** Os testes usam um cliente HTTP simulado, então provam que as chamadas seguem a documentação, não que o serviço aceita. Por isso:
+
+- vem **desligado**; para ligar: `REPORT_PROVIDER=powerbi` mais `POWERBI_TENANT_ID`, `POWERBI_CLIENT_ID`, `POWERBI_CLIENT_SECRET` e `POWERBI_WORKSPACE_ID` (a API não sobe se faltar algum);
+- a interface **ainda não desenha** o relatório incorporado (não há a biblioteca `powerbi-client`): com esse provedor a página explica que a visualização não está disponível nesta versão;
+- o vínculo de um relatório com um relatório do Power BI (`externalRef`) ainda não é editável pela interface.
+
+Validar o conector é um trabalho à parte, que exige uma conta e uma capacidade do Power BI.
+
+## Rodando na sua máquina
+
+Requisitos: Node 24+, pnpm 10 e Docker.
+
+```bash
+docker compose up -d db            # PostgreSQL na porta 5543
+cp .env.example .env
+pnpm install
+pnpm --filter @lumen/shared build
+set -a; . ./.env; set +a           # a API lê as variáveis do ambiente
+pnpm --filter @lumen/api db:migrate
+pnpm --filter @lumen/api db:seed   # as três contas de demonstração e quatro relatórios de exemplo
+pnpm --filter @lumen/api dev       # http://localhost:3001  (em um terminal)
+pnpm --filter @lumen/web dev       # http://localhost:3000  (em outro, com as mesmas variáveis)
+```
+
+### Testes
+
+```bash
+docker compose up -d db-test       # PostgreSQL de testes na porta 5544 (em memória)
+pnpm typecheck && pnpm lint && pnpm test && pnpm test:int && pnpm build
+```
+
+- `pnpm test`: unitários da API, do pacote compartilhado e do front.
+- `pnpm test:int`: testes de integração da API contra um PostgreSQL de verdade (autenticação, papéis, permissões, atualizações, reset da demonstração).
+- O CI (`.github/workflows/ci.yml`) roda tudo isso e ainda **sobe a API compilada** (`dist/`), porque os testes passam pelo ts-jest e a produção roda o resultado do `tsc`.
+
+Os controles de vidro desenham em WebGL, que o jsdom não tem: nos testes eles são trocados por elementos simples, então **o visual do vidro é conferido a olho no navegador, não por teste**.
+
+## Publicar (gratuito, sem cartão)
+
+1. **Neon**: crie um projeto PostgreSQL e copie a connection string (`...?sslmode=require`).
+2. **Render**: *New → Blueprint* apontando para este repositório (usa `render.yaml`), e preencha `DATABASE_URL` com a string do Neon. A API roda as migrações a cada subida. Confira `https://<seu-serviço>.onrender.com/health`.
+3. **Vercel**: importe o repositório com *Root Directory* `apps/web` (usa `apps/web/vercel.json`) e defina `API_URL=https://<seu-serviço>.onrender.com` e `DEMO_MODE=true`.
+
+No plano gratuito do Render o serviço dorme quando fica parado: o primeiro acesso demora, e o agendamento e o reset da demonstração só rodam enquanto ele está acordado.
+
+## Independência
+
+Este projeto foi escrito do zero. Ele não usa código, telas, textos, nomes ou dados de nenhum sistema de terceiros; todos os relatórios, números, nomes e e-mails da demonstração são inventados.
+
+## Limites conhecidos
+
+- A renovação silenciosa de sessão evita renovar duas vezes o mesmo token **dentro de uma instância** do servidor. Em várias instâncias, uma renovação duplicada rara poderia deslogar a pessoa.
+- Os horários de agendamento são em UTC e "semanal" significa de 7 em 7 dias a partir da primeira execução (sem dia da semana nem fuso).
+- A auditoria mostra os identificadores, não os nomes, dos itens afetados.
+- Sem multi-tenancy, sem construtor de relatórios e sem login Microsoft, de propósito.

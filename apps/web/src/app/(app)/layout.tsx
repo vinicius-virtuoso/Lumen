@@ -27,7 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <SignOutButton />
         </div>
       </aside>
-      <main className="min-h-0 overflow-auto p-8">{children}</main>
+      <main className="min-h-0 overflow-x-hidden overflow-y-auto p-8">{children}</main>
       <GlassToaster />
     </div>
   );

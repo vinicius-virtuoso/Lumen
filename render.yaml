@@ -1,0 +1,22 @@
+# Render blueprint for the API. The database is a free Neon Postgres: paste its connection string as DATABASE_URL.
+services:
+  - type: web
+    name: lumen-api
+    runtime: docker
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false # set in the Render dashboard (Neon connection string, with ?sslmode=require)
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: REPORT_PROVIDER
+        value: demo
+      - key: DEMO_MODE
+        value: "true"
+      - key: DEMO_RESET_INTERVAL_HOURS
+        value: "6"
+      - key: TRUST_PROXY_HOPS
+        value: "1" # Render puts one proxy in front of the service, which the login rate limit needs to count real client IPs
