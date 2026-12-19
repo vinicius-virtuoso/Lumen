@@ -19,4 +19,10 @@ services:
       - key: DEMO_RESET_INTERVAL_HOURS
         value: "6"
       - key: TRUST_PROXY_HOPS
-        value: "1" # Render puts one proxy in front of the service, which the login rate limit needs to count real client IPs
+        value: "1" # Render puts one proxy in front of the service; the address it reports cannot be forged by a client
+      # Every request reaches the API from the Vercel servers, so all visitors share a few IP addresses and the
+      # per-IP limits are really per-site limits. The defaults (5 logins and 120 requests a minute) would lock the demo out.
+      - key: THROTTLE_AUTH_LIMIT
+        value: "60"
+      - key: THROTTLE_GLOBAL_LIMIT
+        value: "1500"
