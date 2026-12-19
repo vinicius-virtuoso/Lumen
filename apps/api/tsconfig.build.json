@@ -1,0 +1,6 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "rootDir": "src", "baseUrl": ".", "paths": {}, "types": ["node"] },
+  "include": ["src"],
+  "exclude": ["src/**/*.spec.ts", "src/**/*.int-spec.ts", "src/test/**"]
+}
