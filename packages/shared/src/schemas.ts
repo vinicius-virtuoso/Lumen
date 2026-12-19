@@ -8,6 +8,10 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(200),
 });
 
+export const refreshTokenSchema = z.object({
+  refreshToken: z.string().min(1).max(500),
+});
+
 export const createUserSchema = z.object({
   name: z.string().trim().min(1).max(120),
   email,
