@@ -23,5 +23,7 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     const message = Array.isArray(body?.message) ? body.message.join(", ") : (body?.message ?? response.statusText);
     throw new ApiError(response.status, message);
   }
-  return (response.status === 204 ? undefined : await response.json()) as T;
+  // Several routes answer 200 or 204 with no body; JSON.parse("") would throw.
+  const body = await response.text();
+  return (body ? JSON.parse(body) : undefined) as T;
 }

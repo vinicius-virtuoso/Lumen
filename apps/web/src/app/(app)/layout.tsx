@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { GlassToaster } from "@/components/glass";
 import { navFor } from "@/components/layout/nav";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { SignOutButton } from "@/components/layout/sign-out-button";
@@ -27,6 +28,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </div>
       </aside>
       <main className="min-h-0 overflow-auto p-8">{children}</main>
+      <GlassToaster />
     </div>
   );
 }

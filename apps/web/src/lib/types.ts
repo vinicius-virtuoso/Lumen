@@ -1,4 +1,6 @@
-/** Shapes of what the API returns for reports (JSON, so dates are ISO strings). */
+import type { Role } from "@lumen/shared";
+
+/** Shapes of what the API returns (JSON, so dates are ISO strings). */
 export type ReportSummary = { id: string; name: string; description: string | null; isActive: boolean };
 
 export type Widget = {
@@ -13,4 +15,31 @@ export type ReportView = {
   lastRefreshedAt: string | null;
   simulated: boolean;
   embed?: { reportId: string; embedUrl: string; expiresAt: string };
+};
+
+export type Person = { id: string; name: string; email: string };
+export type AdminUser = Person & { role: Role };
+export type Group = { id: string; name: string; members: Person[] };
+export type ReportPermissions = { groups: Array<{ id: string; name: string }>; users: Person[] };
+
+export type RefreshRun = {
+  id: string;
+  startedAt: string;
+  status: "succeeded" | "failed";
+  simulated: boolean;
+  trigger: "manual" | "scheduled";
+  message: string | null;
+};
+export type RefreshSchedule = { reportId: string; frequency: "daily" | "weekly"; hour: number; nextRunAt: string };
+export type RefreshState = { schedule: RefreshSchedule | null; runs: RefreshRun[] };
+
+export type AuditEntry = {
+  id: string;
+  actorId: string | null;
+  actorName: string | null;
+  action: string;
+  targetType: string | null;
+  targetId: string | null;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
 };
