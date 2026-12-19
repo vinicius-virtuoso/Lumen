@@ -8,6 +8,10 @@ export const loginSchema = z.object({
   password: z.string().min(1).max(200),
 });
 
+export const demoLoginSchema = z.object({
+  role: z.enum(ROLES),
+});
+
 export const refreshTokenSchema = z.object({
   refreshToken: z.string().min(1).max(500),
 });

@@ -1,4 +1,5 @@
-import { INestApplication } from "@nestjs/common";
+import { INestApplication, Type } from "@nestjs/common";
+import request from "supertest";
 import { Test } from "@nestjs/testing";
 import { sql } from "drizzle-orm";
 import { Role } from "@lumen/shared";
@@ -32,7 +33,9 @@ const TABLES = [
   "users",
 ];
 
-export async function createTestApp(options: { env?: Record<string, string> } = {}): Promise<TestContext> {
+export async function createTestApp(
+  options: { env?: Record<string, string>; controllers?: Type<unknown>[] } = {},
+): Promise<TestContext> {
   process.env.DATABASE_URL = TEST_DATABASE_URL;
   process.env.JWT_ACCESS_SECRET = "test-secret-test-secret-test-secret-123456";
   process.env.THROTTLE_GLOBAL_LIMIT = "1000";
@@ -40,7 +43,10 @@ export async function createTestApp(options: { env?: Record<string, string> } = 
   Object.assign(process.env, options.env ?? {});
   await runMigrations(TEST_DATABASE_URL);
 
-  const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+  const moduleRef = await Test.createTestingModule({
+    imports: [AppModule],
+    controllers: options.controllers ?? [],
+  }).compile();
   const app = moduleRef.createNestApplication();
   configureApp(app);
   await app.init();
@@ -56,6 +62,19 @@ export async function createTestApp(options: { env?: Record<string, string> } = 
       await app.close();
     },
   };
+}
+
+let loginCounter = 0;
+
+/** Creates a fresh user with the given role, logs in, and returns the bearer token. */
+export async function loginAs(ctx: TestContext, role: Role): Promise<{ token: string; userId: string }> {
+  const email = `${role.toLowerCase()}-${++loginCounter}@example.com`;
+  const user = await createUser(ctx.db, { email, role });
+  const res = await request(ctx.app.getHttpServer())
+    .post("/auth/login")
+    .send({ email, password: "correct-horse-battery" })
+    .expect(201);
+  return { token: res.body.accessToken, userId: user.id };
 }
 
 export async function createUser(
