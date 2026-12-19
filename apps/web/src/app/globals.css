@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/* Dark with amber. Cards, tables and the sidebar are solid; only controls are glass. */
+:root {
+  color-scheme: dark;
+  --background: #0b0a09;
+  --surface: #151311;
+  --surface-raised: #1c1916;
+  --border: #2a2521;
+  --foreground: #f5f1ea;
+  --muted: #a39b8f;
+  --amber: #f59e0b;
+  --amber-soft: #fbbf24;
+  --ember: #dc2626;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-ember: var(--ember);
+  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+}
+
+html {
+  background: var(--background);
+}
+
+/* The glow sits behind everything and never takes pointer events, so the glass has colour to bend. */
+body {
+  min-height: 100vh;
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(60rem 40rem at 85% -10%, rgb(245 158 11 / 0.16), transparent 60%),
+    radial-gradient(50rem 36rem at -10% 110%, rgb(220 38 38 / 0.14), transparent 60%),
+    var(--background);
+  background-attachment: fixed;
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber-soft);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
