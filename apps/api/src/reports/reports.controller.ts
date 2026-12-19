@@ -27,6 +27,11 @@ export class ReportsController {
     return this.reports.get(user, id);
   }
 
+  @Get(":id/view")
+  view(@CurrentUser() user: AuthUser, @Param("id", uuid) id: string) {
+    return this.reports.view(user, id);
+  }
+
   @Post()
   @Roles("ADMIN", "MANAGER")
   create(@CurrentUser() actor: AuthUser, @Body(new ZodPipe(createReportSchema)) body: CreateReportInput) {

@@ -5,6 +5,7 @@ import { AuditService } from "../audit/audit.service";
 import { AuthUser } from "../auth/auth.service";
 import { DB, Db } from "../db/db.module";
 import { reports } from "../db/schema";
+import { REPORT_PROVIDER, ReportProvider, ReportViewModel } from "../providers/report-provider";
 import { PermissionsService, ReportSummary, reportSummaryColumns } from "./permissions.service";
 
 @Injectable()
@@ -13,6 +14,7 @@ export class ReportsService {
     @Inject(DB) private readonly db: Db,
     private readonly permissions: PermissionsService,
     private readonly audit: AuditService,
+    @Inject(REPORT_PROVIDER) private readonly provider: ReportProvider,
   ) {}
 
   list(user: AuthUser): Promise<ReportSummary[]> {
@@ -24,6 +26,12 @@ export class ReportsService {
     if (!(await this.permissions.canView(user, id))) throw new NotFoundException("Report not found");
     const [report] = await this.db.select(reportSummaryColumns).from(reports).where(eq(reports.id, id));
     return report;
+  }
+
+  async view(user: AuthUser, id: string): Promise<ReportViewModel> {
+    await this.get(user, id); // 404 unless the user may see it
+    const [report] = await this.db.select().from(reports).where(eq(reports.id, id));
+    return this.provider.getViewModel(report);
   }
 
   async create(actor: AuthUser, input: CreateReportInput): Promise<ReportSummary> {
