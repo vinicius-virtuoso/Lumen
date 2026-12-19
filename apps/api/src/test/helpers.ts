@@ -7,6 +7,7 @@ import { AppModule } from "../app.module";
 import { hashPassword } from "../auth/password";
 import { DB, Db } from "../db/db.module";
 import { runMigrations } from "../db/migrate";
+import { ALL_TABLES } from "../db/tables";
 import { users } from "../db/schema";
 import { configureApp } from "../configure-app";
 
@@ -19,19 +20,6 @@ export type TestContext = {
   reset(): Promise<void>;
   close(): Promise<void>;
 };
-
-const TABLES = [
-  "audit_log",
-  "refresh_runs",
-  "refresh_schedules",
-  "report_user_permissions",
-  "report_group_permissions",
-  "reports",
-  "group_members",
-  "groups",
-  "refresh_tokens",
-  "users",
-];
 
 export async function createTestApp(
   options: {
@@ -65,7 +53,7 @@ export async function createTestApp(
     app,
     db,
     reset: async () => {
-      await db.execute(sql.raw(`TRUNCATE ${TABLES.join(", ")} RESTART IDENTITY CASCADE`));
+      await db.execute(sql.raw(`TRUNCATE ${ALL_TABLES.join(", ")} RESTART IDENTITY CASCADE`));
     },
     close: async () => {
       await app.close();

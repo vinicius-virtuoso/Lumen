@@ -3,7 +3,16 @@ import { sql } from "drizzle-orm";
 import { Role } from "@lumen/shared";
 import { hashPassword } from "../auth/password";
 import { Db } from "./db.module";
-import { groupMembers, groups, reportGroupPermissions, reportUserPermissions, reports, users } from "./schema";
+import { firstRunAt } from "../refresh/schedule";
+import {
+  groupMembers,
+  groups,
+  refreshSchedules,
+  reportGroupPermissions,
+  reportUserPermissions,
+  reports,
+  users,
+} from "./schema";
 
 /** Demo accounts have no usable password: they are only reachable through the demo login. */
 export const DEMO_ACCOUNTS: Record<Role, { name: string; email: string }> = {
@@ -22,7 +31,15 @@ export const DEMO_REPORTS = [
 
 const DEMO_GROUPS = ["Comercial", "Financeiro", "Operações"] as const;
 
-export async function seedDemoData(db: Db): Promise<void> {
+/** A database or a transaction: all the seed needs is select and insert. */
+type Queryable = Pick<Db, "select" | "insert">;
+
+const DEMO_SCHEDULES = [
+  { key: "sales-pipeline", frequency: "daily", hour: 6 },
+  { key: "cash-flow", frequency: "weekly", hour: 3 },
+] as const;
+
+export async function seedDemoData(db: Queryable): Promise<void> {
   const userIds = {} as Record<Role, string>;
   for (const role of Object.keys(DEMO_ACCOUNTS) as Role[]) {
     const { name, email } = DEMO_ACCOUNTS[role];
@@ -73,5 +90,17 @@ export async function seedDemoData(db: Db): Promise<void> {
   await db
     .insert(reportUserPermissions)
     .values({ reportId: reportIds.get("customer-satisfaction")!, userId: userIds.USER, grantedBy: userIds.ADMIN })
+    .onConflictDoNothing();
+
+  await db
+    .insert(refreshSchedules)
+    .values(
+      DEMO_SCHEDULES.map((s) => ({
+        reportId: reportIds.get(s.key)!,
+        frequency: s.frequency,
+        hour: s.hour,
+        nextRunAt: firstRunAt(new Date(), s.hour),
+      })),
+    )
     .onConflictDoNothing();
 }
