@@ -35,6 +35,8 @@ export const createReportSchema = z.object({
   isActive: z.boolean().optional(),
 });
 
+export const updateReportSchema = createReportSchema.partial();
+
 export const permissionTargetSchema = z.object({
   targetType: z.enum(["group", "user"]),
   targetId: z.string().uuid(),
@@ -50,5 +52,6 @@ export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
 export type CreateGroupInput = z.infer<typeof createGroupSchema>;
 export type CreateReportInput = z.infer<typeof createReportSchema>;
+export type UpdateReportInput = z.infer<typeof updateReportSchema>;
 export type PermissionTargetInput = z.infer<typeof permissionTargetSchema>;
 export type ScheduleInput = z.infer<typeof scheduleSchema>;

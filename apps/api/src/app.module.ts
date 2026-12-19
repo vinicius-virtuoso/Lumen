@@ -6,6 +6,7 @@ import { AuditModule } from "./audit/audit.module";
 import { AuthModule } from "./auth/auth.module";
 import { DbModule } from "./db/db.module";
 import { GroupsModule } from "./groups/groups.module";
+import { ReportsModule } from "./reports/reports.module";
 import { UsersModule } from "./users/users.module";
 
 @Module({
@@ -19,6 +20,7 @@ import { UsersModule } from "./users/users.module";
     AuditModule,
     UsersModule,
     GroupsModule,
+    ReportsModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
