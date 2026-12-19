@@ -34,19 +34,28 @@ const TABLES = [
 ];
 
 export async function createTestApp(
-  options: { env?: Record<string, string>; controllers?: Type<unknown>[] } = {},
+  options: {
+    env?: Record<string, string>;
+    controllers?: Type<unknown>[];
+    overrides?: Array<{ token: unknown; value: unknown }>;
+  } = {},
 ): Promise<TestContext> {
   process.env.DATABASE_URL = TEST_DATABASE_URL;
   process.env.JWT_ACCESS_SECRET = "test-secret-test-secret-test-secret-123456";
   process.env.THROTTLE_GLOBAL_LIMIT = "1000";
   process.env.THROTTLE_AUTH_LIMIT = "1000";
+  process.env.SCHEDULER_ENABLED = "false"; // tests call SchedulerService.tick() themselves
   Object.assign(process.env, options.env ?? {});
   await runMigrations(TEST_DATABASE_URL);
 
-  const moduleRef = await Test.createTestingModule({
+  let builder = Test.createTestingModule({
     imports: [AppModule],
     controllers: options.controllers ?? [],
-  }).compile();
+  });
+  for (const { token, value } of options.overrides ?? []) {
+    builder = builder.overrideProvider(token as string).useValue(value);
+  }
+  const moduleRef = await builder.compile();
   const app = moduleRef.createNestApplication();
   configureApp(app);
   await app.init();
