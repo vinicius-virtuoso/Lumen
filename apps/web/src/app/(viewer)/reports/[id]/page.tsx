@@ -18,39 +18,44 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
     throw error;
   }
 
+  const indicators = report.widgets.filter((widget) => widget.kind === "kpi");
+  const charts = report.widgets.filter((widget) => widget.kind !== "kpi");
+
   return (
     <>
       {/* The menu button of the layout floats over the left of this bar, hence the left padding. */}
-      <header className="sticky top-0 z-20 grid h-14 grid-cols-[1fr_auto_1fr] items-center gap-4 border-b border-border bg-background/80 pr-4 pl-32 backdrop-blur sm:pr-6">
-        <span aria-hidden />
-        <h1 className="truncate text-center text-lg font-semibold tracking-tight">{report.title}</h1>
-        <div className="flex items-center justify-end gap-3 text-right">
+      <header className="sticky top-0 z-20 flex min-h-14 flex-wrap items-center gap-x-4 gap-y-0.5 border-b border-border bg-background/80 py-2 pr-4 pl-28 backdrop-blur sm:pr-6 sm:pl-32">
+        <h1 className="min-w-0 flex-1 truncate text-lg font-semibold tracking-tight">{report.title}</h1>
+        <div className="flex basis-full items-center gap-3 sm:basis-auto">
           {report.simulated && <AnimatedBadge status="info">Dados simulados</AnimatedBadge>}
-          <p className="hidden text-xs text-muted-foreground sm:block">
-            {report.lastRefreshedAt ? (
-              <>
-                Última atualização
-                <br />
-                <span className="text-sm font-medium text-foreground">{formatDateTime(report.lastRefreshedAt)}</span>
-              </>
-            ) : (
-              "Ainda não foi atualizado."
-            )}
+          <p className="text-xs text-muted-foreground">
+            {report.lastRefreshedAt ? `Atualizado em ${formatDateTime(report.lastRefreshedAt)}` : "Sem atualização registrada."}
           </p>
         </div>
       </header>
 
-      <main className="px-4 py-6 sm:px-6">
+      <main className="flex flex-col gap-6 px-4 py-6 sm:px-6">
         {report.embed ? (
           <p className="mx-auto max-w-3xl rounded-2xl border border-border bg-card p-8 text-sm text-muted-foreground">
             A visualização do Power BI não está disponível nesta versão. O conector está implementado, mas ainda não foi validado contra um ambiente real.
           </p>
         ) : (
-          <div className="grid gap-6 lg:grid-cols-3 lg:items-start 2xl:grid-cols-4">
-            {report.widgets.map((widget) => (
-              <WidgetCard key={widget.title} widget={widget} />
-            ))}
-          </div>
+          <>
+            {indicators.length > 0 && (
+              <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+                {indicators.map((widget) => (
+                  <WidgetCard key={widget.title} widget={widget} />
+                ))}
+              </div>
+            )}
+            {charts.length > 0 && (
+              <div className="grid gap-6 lg:grid-cols-2">
+                {charts.map((widget, index) => (
+                  <WidgetCard key={widget.title} widget={widget} className={index === charts.length - 1 && charts.length % 2 === 1 ? "lg:col-span-2" : undefined} />
+                ))}
+              </div>
+            )}
+          </>
         )}
       </main>
     </>

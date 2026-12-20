@@ -127,7 +127,7 @@ describe("report page", () => {
 
     render(await ReportPage(params()));
 
-    expect(screen.getByText(/ainda não foi atualizado/i)).toBeInTheDocument();
+    expect(screen.getByText(/sem atualização registrada/i)).toBeInTheDocument();
   });
 
   it("shows a not-found state when the API returns 404", async () => {

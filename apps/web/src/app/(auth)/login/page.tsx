@@ -1,5 +1,6 @@
 import { BarChart3, ShieldCheck, Users } from "lucide-react";
 import type { Metadata } from "next";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { demoModeOn } from "@/lib/config";
 import { LoginForm } from "./login-form";
 
@@ -19,9 +20,7 @@ export default function LoginPage() {
     <main className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
       <section className="hidden flex-col justify-center gap-10 px-16 py-12 lg:flex xl:px-24">
         <div className="flex items-center gap-3">
-          <span aria-hidden className="grid size-10 place-items-center rounded-xl bg-primary text-lg font-bold text-primary-foreground">
-            L
-          </span>
+          <BrandMark className="size-10" />
           <span className="text-2xl font-semibold tracking-tight">Lumen</span>
         </div>
         <div>
@@ -47,6 +46,7 @@ export default function LoginPage() {
 
       <section className="flex items-center justify-center px-4 py-12 sm:px-6">
         <div className="w-full max-w-md rounded-2xl border border-border bg-card/85 p-8 shadow-lg backdrop-blur">
+          <BrandMark className="mb-5 size-10 lg:hidden" />
           <h1 className="text-2xl font-semibold tracking-tight">Entrar no Lumen</h1>
           <p className="mt-1.5 mb-8 text-sm text-muted-foreground">Entre para ver os relatórios liberados para você.</p>
           <LoginForm demo={demoModeOn()} />

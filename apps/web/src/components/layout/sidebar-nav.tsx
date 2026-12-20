@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 import type { NavItem } from "./nav";
 
-const ICONS: Record<string, LucideIcon> = {
+export const NAV_ICONS: Record<string, LucideIcon> = {
   "/reports": LayoutDashboard,
   "/admin/reports": Settings2,
   "/admin/groups": UsersRound,
@@ -22,7 +22,7 @@ export function SidebarNav({ items }: { items: NavItem[] }) {
     <nav aria-label="Principal" className="-mx-1 flex gap-1 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
       {items.map((item) => {
         const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-        const Icon = ICONS[item.href] ?? FileBarChart;
+        const Icon = NAV_ICONS[item.href] ?? FileBarChart;
         return (
           <Link
             key={item.href}

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { BrandMark } from "@/components/layout/brand-mark";
 import { navFor } from "@/components/layout/nav";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
 import { SignOutButton } from "@/components/layout/sign-out-button";
@@ -21,11 +22,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="grid min-h-dvh grid-cols-[minmax(0,1fr)] lg:grid-cols-[17rem_minmax(0,1fr)]">
-      <aside className="flex flex-col gap-4 border-b border-border bg-card px-4 py-4 lg:gap-8 lg:py-5 lg:sticky lg:top-0 lg:h-dvh lg:border-r lg:border-b-0">
+      <aside className="flex flex-col gap-4 border-b border-border bg-card px-4 py-4 lg:sticky lg:top-0 lg:h-dvh lg:gap-8 lg:border-r lg:border-b-0 lg:py-5">
         <div className="flex items-center gap-3 px-2">
-          <span aria-hidden className="grid size-9 place-items-center rounded-xl bg-primary text-base font-bold text-primary-foreground">
-            L
-          </span>
+          <BrandMark className="size-9" />
           <div className="leading-tight">
             <p className="text-base font-semibold tracking-tight">Lumen</p>
             <p className="text-xs text-muted-foreground">Portal de relatórios</p>
@@ -43,7 +42,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </div>
           </div>
           <div className="flex items-center gap-2 lg:border-t lg:border-border lg:pt-3">
-            <ThemeToggle variant="circle" start="center" className="size-8 shrink-0 rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" />
+            <div className="flex items-center gap-1.5">
+              <ThemeToggle variant="circle" start="center" className="size-8 shrink-0 rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" />
+              <span aria-hidden className="text-xs text-muted-foreground">
+                Tema
+              </span>
+            </div>
             <SignOutButton />
           </div>
         </div>

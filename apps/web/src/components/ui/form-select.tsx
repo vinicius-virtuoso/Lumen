@@ -13,6 +13,7 @@ export function FormSelect({
   defaultValue,
   placeholder = "Escolha",
   hideLabel = false,
+  onChange,
   className,
 }: {
   name: string;
@@ -23,6 +24,8 @@ export function FormSelect({
   /** Keep the label for screen readers only (for a select inside a table row). */
   hideLabel?: boolean;
   className?: string;
+  /** Called with the new value when the person picks an option. */
+  onChange?: (value: string) => void;
 }) {
   const [value, setValue] = useState(defaultValue ?? "");
   const field = useRef<HTMLInputElement>(null);
@@ -38,7 +41,7 @@ export function FormSelect({
   return (
     <div className={className}>
       <span className={hideLabel ? "sr-only" : "mb-2 block text-sm font-medium"}>{label}</span>
-      <Select value={value} onValueChange={setValue}>
+      <Select value={value} onValueChange={(next) => { setValue(next); onChange?.(next); }}>
         <SelectTrigger>
           <SelectValue placeholder={placeholder} />
         </SelectTrigger>

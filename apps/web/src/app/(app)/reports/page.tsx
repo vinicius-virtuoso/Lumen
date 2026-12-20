@@ -1,4 +1,4 @@
-import { ArrowUpRight, FileBarChart } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/admin/ui";
@@ -7,6 +7,17 @@ import { apiFetch } from "@/lib/api";
 import type { ReportSummary } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Relatórios" };
+
+// Each report gets its own tint, so a list of similar cards can be told apart at a glance.
+const TINTS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
+
+const monogram = (name: string) =>
+  name
+    .split(/\s+/)
+    .filter((word) => word.length > 2)
+    .slice(0, 2)
+    .map((word) => word[0]!.toUpperCase())
+    .join("") || name.slice(0, 2).toUpperCase();
 
 export default async function ReportsPage() {
   const reports = await apiFetch<ReportSummary[]>("/reports");
@@ -21,13 +32,17 @@ export default async function ReportsPage() {
         </p>
       ) : (
         <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-          {reports.map((report) => (
+          {reports.map((report, index) => (
             <li key={report.id}>
               <Card interactive className="relative h-full">
                 <div className="flex flex-col gap-4 px-6">
                   <div className="flex items-start justify-between">
-                    <span aria-hidden className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
-                      <FileBarChart className="size-5" />
+                    <span
+                      aria-hidden
+                      className="grid size-11 place-items-center rounded-xl text-sm font-bold"
+                      style={{ background: `color-mix(in oklch, ${TINTS[index % TINTS.length]} 18%, transparent)`, color: `color-mix(in oklch, ${TINTS[index % TINTS.length]} 70%, var(--foreground))` }}
+                    >
+                      {monogram(report.name)}
                     </span>
                     <ArrowUpRight aria-hidden className="size-4 text-muted-foreground" />
                   </div>

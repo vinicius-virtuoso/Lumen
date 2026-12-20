@@ -4,10 +4,10 @@ import { ActionForm } from "@/components/admin/action-form";
 import { PageHeader, Panel, mutedClass } from "@/components/admin/ui";
 import { AnimatedBadge } from "@/components/motion/animated-badge";
 import { Button } from "@/components/motion/button/base";
-import { Input } from "@/components/motion/input";
+import { ScheduleHour } from "@/components/admin/schedule-hour";
 import { FormSelect } from "@/components/ui/form-select";
 import { apiFetch } from "@/lib/api";
-import { formatDateTime } from "@/lib/format";
+import { brasiliaHour, formatDateTime } from "@/lib/format";
 import { requireRole } from "@/lib/guard";
 import type { RefreshSchedule, RefreshState, ReportSummary } from "@/lib/types";
 
@@ -19,7 +19,7 @@ const FREQUENCIES = [
 ];
 
 const describe = (schedule: RefreshSchedule) =>
-  `${schedule.frequency === "daily" ? "Diária" : "Semanal"} às ${String(schedule.hour).padStart(2, "0")}:00 UTC`;
+  `${schedule.frequency === "daily" ? "Diária" : "Semanal"} às ${String(schedule.hour).padStart(2, "0")}:00 UTC (${brasiliaHour(schedule.hour)}:00 em Brasília)`;
 
 export default async function RefreshPage() {
   await requireRole("ADMIN", "MANAGER");
@@ -44,7 +44,7 @@ export default async function RefreshPage() {
               <ActionForm action={saveSchedule} resetOnSuccess={false} className="flex flex-wrap items-end gap-3">
                 <input type="hidden" name="reportId" value={report.id} />
                 <FormSelect label="Frequência" name="frequency" defaultValue={schedule?.frequency ?? "daily"} options={FREQUENCIES} className="w-44" />
-                <Input label="Hora (UTC)" name="hour" type="number" min={0} max={23} defaultValue={String(schedule?.hour ?? 6)} required className="w-28" />
+                <ScheduleHour defaultValue={schedule?.hour ?? 6} />
                 <Button type="submit" variant="outline" size="md">
                   Salvar agendamento
                 </Button>

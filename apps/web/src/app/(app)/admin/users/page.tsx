@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import { createUser, deleteUser, updateUserRole } from "@/app/actions/admin";
+import { createUser, deleteUser } from "@/app/actions/admin";
 import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmForm } from "@/components/admin/confirm-form";
+import { RoleForm } from "@/components/admin/role-form";
 import { PageHeader, Panel, mutedClass, tableClass, tdClass, thClass } from "@/components/admin/ui";
 import { Button } from "@/components/motion/button/base";
 import { Input } from "@/components/motion/input";
@@ -60,13 +61,7 @@ export default async function UsersPage() {
                   <p className={mutedClass}>{user.email}</p>
                 </td>
                 <td className={tdClass}>
-                  <ActionForm action={updateUserRole} resetOnSuccess={false} className="flex items-center gap-2">
-                    <input type="hidden" name="id" value={user.id} />
-                    <FormSelect label={`Perfil de ${user.name}`} hideLabel name="role" defaultValue={user.role} options={ROLE_OPTIONS} className="w-44" />
-                    <Button type="submit" variant="outline" size="sm">
-                      Salvar
-                    </Button>
-                  </ActionForm>
+                  <RoleForm id={user.id} name={user.name} role={user.role} options={ROLE_OPTIONS} />
                 </td>
                 <td className={`${tdClass} text-right`}>
                   <ConfirmForm
