@@ -6,7 +6,7 @@ import { Button } from "@/components/motion/button/base";
 
 export function SignOutButton() {
   return (
-    <Button variant="ghost" size="sm" className="flex-1 justify-center" onClick={() => signOut()}>
+    <Button variant="outline" size="sm" className="flex-1 justify-center border-destructive/40 text-destructive hover:bg-destructive/10" onClick={() => signOut()}>
       <LogOut aria-hidden className="size-4" />
       Sair
     </Button>
