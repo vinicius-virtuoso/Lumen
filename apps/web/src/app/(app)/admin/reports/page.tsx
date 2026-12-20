@@ -1,70 +1,40 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { createReport } from "@/app/actions/admin";
-import { ActionForm } from "@/components/admin/action-form";
-import { PageHeader, Panel, tableClass, tdClass, thClass } from "@/components/admin/ui";
-import { AnimatedBadge } from "@/components/motion/animated-badge";
-import { Button } from "@/components/motion/button/base";
-import { Input } from "@/components/motion/input";
+import { PageHeader } from "@/components/admin/ui";
+import { ReportsManager, type ReportRow } from "@/components/admin/reports-manager";
 import { apiFetch } from "@/lib/api";
+import { brasiliaHour } from "@/lib/format";
 import { requireRole } from "@/lib/guard";
-import type { ReportSummary } from "@/lib/types";
+import type { Group, RefreshState, ReportPermissions, ReportSummary } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Gerenciar relatórios" };
 
+const describe = (schedule: NonNullable<RefreshState["schedule"]>) =>
+  `${schedule.frequency === "daily" ? "Diária" : "Semanal"} às ${String(schedule.hour).padStart(2, "0")}:00 UTC (${brasiliaHour(schedule.hour)}:00 em Brasília)`;
+
 export default async function AdminReportsPage() {
   await requireRole("ADMIN", "MANAGER");
-  const reports = await apiFetch<ReportSummary[]>("/reports");
+  const [reports, groups] = await Promise.all([apiFetch<ReportSummary[]>("/reports"), apiFetch<Group[]>("/groups")]);
+  const details = await Promise.all(
+    reports.map(async (report) => {
+      const [permissions, refresh] = await Promise.all([apiFetch<ReportPermissions>(`/reports/${report.id}/permissions`), apiFetch<RefreshState>(`/reports/${report.id}/refresh`)]);
+      return { permissions, refresh };
+    }),
+  );
+
+  const rows: ReportRow[] = reports.map((report, index) => ({
+    id: report.id,
+    name: report.name,
+    description: report.description,
+    isActive: report.isActive,
+    groups: details[index].permissions.groups,
+    people: details[index].permissions.users.length,
+    schedule: details[index].refresh.schedule ? describe(details[index].refresh.schedule!) : null,
+  }));
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Gerenciar relatórios" description="Cadastre relatórios, ative ou desative e controle quem pode vê-los." />
-
-      <Panel title="Novo relatório">
-        <ActionForm action={createReport} className="grid gap-4 sm:grid-cols-2">
-          <Input label="Nome" name="name" required />
-          <Input label="Descrição (opcional)" name="description" />
-          <div className="sm:col-span-2">
-            <Button type="submit" size="md">
-              Criar relatório
-            </Button>
-          </div>
-        </ActionForm>
-      </Panel>
-
-      <Panel title="Relatórios cadastrados">
-        <div className="overflow-x-auto">
-          <table className={tableClass}>
-            <thead>
-              <tr>
-                <th className={thClass}>Nome</th>
-                <th className={thClass}>Situação</th>
-                <th className={thClass}>
-                  <span className="sr-only">Ações</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {reports.map((report) => (
-                <tr key={report.id}>
-                  <td className={tdClass}>
-                    <p className="font-medium">{report.name}</p>
-                    {report.description && <p className="text-xs text-muted-foreground">{report.description}</p>}
-                  </td>
-                  <td className={tdClass}>
-                    <AnimatedBadge status={report.isActive ? "success" : "neutral"}>{report.isActive ? "Ativo" : "Desativado"}</AnimatedBadge>
-                  </td>
-                  <td className={`${tdClass} text-right`}>
-                    <Link href={`/admin/reports/${report.id}`} className="text-sm font-medium text-primary hover:underline">
-                      Gerenciar acesso
-                    </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Panel>
+      <PageHeader title="Gerenciar relatórios" description="Veja quem acessa cada relatório, ative ou desative, e libere por grupo direto na matriz." />
+      <ReportsManager rows={rows} groups={groups.map((group) => ({ id: group.id, name: group.name }))} />
     </div>
   );
 }

@@ -84,13 +84,13 @@ function permissionPath(data: FormData): { reportId: string; path: string } | nu
 export async function grantPermission(data: FormData): Promise<ActionResult> {
   const target = permissionPath(data);
   if (!target) return fail("Escolha um grupo ou um usuário.");
-  return change(target.path, { method: "PUT" }, "Acesso liberado.", [`/admin/reports/${target.reportId}`]);
+  return change(target.path, { method: "PUT" }, "Acesso liberado.", [`/admin/reports/${target.reportId}`, "/admin/reports", "/admin/users"]);
 }
 
 export async function revokePermission(data: FormData): Promise<ActionResult> {
   const target = permissionPath(data);
   if (!target) return fail("Escolha um grupo ou um usuário.");
-  return change(target.path, { method: "DELETE" }, "Acesso removido.", [`/admin/reports/${target.reportId}`]);
+  return change(target.path, { method: "DELETE" }, "Acesso removido.", [`/admin/reports/${target.reportId}`, "/admin/reports", "/admin/users"]);
 }
 
 // ---- groups --------------------------------------------------------------------------------------------------
@@ -108,15 +108,15 @@ export async function renameGroup(data: FormData): Promise<ActionResult> {
 }
 
 export async function deleteGroup(data: FormData): Promise<ActionResult> {
-  return change(`/groups/${text(data, "id")}`, { method: "DELETE" }, "Grupo excluído.", ["/admin/groups"]);
+  return change(`/groups/${text(data, "id")}`, { method: "DELETE" }, "Grupo excluído.", ["/admin/groups", "/admin/users", "/admin/reports"]);
 }
 
 export async function addGroupMember(data: FormData): Promise<ActionResult> {
-  return change(`/groups/${text(data, "groupId")}/members/${text(data, "userId")}`, { method: "PUT" }, "Membro adicionado.", ["/admin/groups"]);
+  return change(`/groups/${text(data, "groupId")}/members/${text(data, "userId")}`, { method: "PUT" }, "Membro adicionado.", ["/admin/groups", "/admin/users"]);
 }
 
 export async function removeGroupMember(data: FormData): Promise<ActionResult> {
-  return change(`/groups/${text(data, "groupId")}/members/${text(data, "userId")}`, { method: "DELETE" }, "Membro removido.", ["/admin/groups"]);
+  return change(`/groups/${text(data, "groupId")}/members/${text(data, "userId")}`, { method: "DELETE" }, "Membro removido.", ["/admin/groups", "/admin/users"]);
 }
 
 // ---- users ---------------------------------------------------------------------------------------------------
@@ -139,7 +139,7 @@ export async function updateUserRole(data: FormData): Promise<ActionResult> {
 }
 
 export async function deleteUser(data: FormData): Promise<ActionResult> {
-  return change(`/users/${text(data, "id")}`, { method: "DELETE" }, "Usuário excluído.", ["/admin/users", "/admin/groups"]);
+  return change(`/users/${text(data, "id")}`, { method: "DELETE" }, "Usuário excluído.", ["/admin/users", "/admin/groups", "/admin/reports"]);
 }
 
 // ---- refresh -------------------------------------------------------------------------------------------------

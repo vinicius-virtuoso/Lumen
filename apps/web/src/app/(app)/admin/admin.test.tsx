@@ -76,14 +76,37 @@ describe("users page", () => {
     await expect(UsersPage()).rejects.toThrow("NEXT_REDIRECT:/login");
   });
 
-  it("lists the users for an ADMIN", async () => {
+  it("lists the users for an ADMIN with their groups and how many reports they see", async () => {
     getSession.mockResolvedValue(session("ADMIN"));
-    api({ "/users": [{ id: "u1", name: "Ana Souza", email: "ana@example.com", role: "USER" }] });
+    api({
+      "/users": [{ id: "u1", name: "Ana Souza", email: "ana@example.com", role: "USER" }],
+      "/groups": [{ id: "g1", name: "Comercial", members: [{ id: "u1", name: "Ana Souza", email: "ana@example.com" }] }],
+      "/reports": [{ id: R, name: "Pipeline de vendas", description: null, isActive: true }],
+      [`/reports/${R}/permissions`]: { groups: [{ id: "g1", name: "Comercial" }], users: [] },
+    });
 
     render(await UsersPage());
 
     expect(screen.getByText("Ana Souza")).toBeInTheDocument();
     expect(screen.getByText("ana@example.com")).toBeInTheDocument();
+    expect(screen.getByText("Comercial")).toBeInTheDocument();
+  });
+
+  it("opens a drawer that says where each access comes from", async () => {
+    getSession.mockResolvedValue(session("ADMIN"));
+    api({
+      "/users": [{ id: "u1", name: "Ana Souza", email: "ana@example.com", role: "USER" }],
+      "/groups": [{ id: "g1", name: "Comercial", members: [{ id: "u1", name: "Ana Souza", email: "ana@example.com" }] }],
+      "/reports": [{ id: R, name: "Pipeline de vendas", description: null, isActive: true }],
+      [`/reports/${R}/permissions`]: { groups: [{ id: "g1", name: "Comercial" }], users: [{ id: "u1", name: "Ana Souza", email: "ana@example.com" }] },
+    });
+
+    render(await UsersPage());
+    await userEvent.click(screen.getByRole("button", { name: /abrir detalhes de ana souza/i }));
+
+    const drawer = screen.getByRole("dialog", { name: /detalhes de ana souza/i });
+    expect(within(drawer).getByText("Pipeline de vendas")).toBeInTheDocument();
+    expect(within(drawer).getByText("Comercial · individual")).toBeInTheDocument();
   });
 });
 
