@@ -1,4 +1,5 @@
 import request from "supertest";
+import { auditLog } from "../db/schema";
 import { createTestApp, createUser, loginAs, TestContext } from "./helpers";
 
 describe("users, groups and audit", () => {
@@ -150,6 +151,43 @@ describe("users, groups and audit", () => {
         targetId: group.body.id,
         metadata: { userId: member.id },
       });
+    });
+
+    it("each entry carries the names of the group and the person involved, not only their ids", async () => {
+      const admin = await loginAs(ctx, "ADMIN");
+      const member = await createUser(ctx.db, { email: "nome@example.com", name: "Bia Souza" });
+      const group = await http().post("/groups").set(auth(admin.token)).send({ name: "Comercial" }).expect(201);
+      await http().put(`/groups/${group.body.id}/members/${member.id}`).set(auth(admin.token)).expect(200);
+
+      const log = await http().get("/audit").set(auth(admin.token)).expect(200);
+      const added = log.body.find((e: { action: string }) => e.action === "group.member_added");
+
+      expect(added.names).toEqual({ target: "Comercial", user: "Bia Souza" });
+    });
+
+    it("keeps the names after the group and the person are deleted", async () => {
+      const admin = await loginAs(ctx, "ADMIN");
+      const member = await createUser(ctx.db, { email: "sai@example.com", name: "Caio Lima" });
+      const group = await http().post("/groups").set(auth(admin.token)).send({ name: "Operações" }).expect(201);
+      await http().put(`/groups/${group.body.id}/members/${member.id}`).set(auth(admin.token)).expect(200);
+      await http().delete(`/groups/${group.body.id}`).set(auth(admin.token)).expect(204);
+      await http().delete(`/users/${member.id}`).set(auth(admin.token)).expect(204);
+
+      const log = (await http().get("/audit").set(auth(admin.token)).expect(200)).body;
+
+      expect(log.find((e: { action: string }) => e.action === "group.member_added").names).toEqual({ target: "Operações", user: "Caio Lima" });
+      expect(log.find((e: { action: string }) => e.action === "group.deleted").names).toEqual({ target: "Operações" });
+      expect(log.find((e: { action: string }) => e.action === "user.deleted").names).toEqual({ target: "Caio Lima" });
+    });
+
+    it("fills in the current names for entries written before names were stored", async () => {
+      const admin = await loginAs(ctx, "ADMIN");
+      const group = await http().post("/groups").set(auth(admin.token)).send({ name: "Financeiro" }).expect(201);
+      await ctx.db.insert(auditLog).values({ actorId: admin.userId, action: "group.renamed", targetType: "group", targetId: group.body.id, metadata: null });
+
+      const log = (await http().get("/audit").set(auth(admin.token)).expect(200)).body;
+
+      expect(log.find((e: { action: string }) => e.action === "group.renamed").names).toEqual({ target: "Financeiro" });
     });
 
     it("audit log is readable by ADMIN and MANAGER, not USER, and lists newest first", async () => {

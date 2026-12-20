@@ -23,6 +23,23 @@ describe("firstRunAt", () => {
     });
   });
 
+  describe("weekly with a weekday", () => {
+    // 2026-12-19 is a Saturday.
+    it("is the next chosen weekday at the time", () => {
+      expect(firstRunAt(at("2026-12-19T12:00:00Z"), spec({ frequency: "weekly", hour: 6, weekday: 1 })).toISOString()).toBe("2026-12-21T06:00:00.000Z");
+      expect(firstRunAt(at("2026-12-19T12:00:00Z"), spec({ frequency: "weekly", hour: 6, weekday: 0 })).toISOString()).toBe("2026-12-20T06:00:00.000Z");
+    });
+
+    it("is today when it is that weekday and the time is still ahead, otherwise a week later", () => {
+      expect(firstRunAt(at("2026-12-19T05:30:00Z"), spec({ frequency: "weekly", hour: 6, weekday: 6 })).toISOString()).toBe("2026-12-19T06:00:00.000Z");
+      expect(firstRunAt(at("2026-12-19T06:00:00Z"), spec({ frequency: "weekly", hour: 6, weekday: 6 })).toISOString()).toBe("2026-12-26T06:00:00.000Z");
+    });
+
+    it("crosses the end of the year", () => {
+      expect(firstRunAt(at("2026-12-31T12:00:00Z"), spec({ frequency: "weekly", hour: 9, minute: 15, weekday: 5 })).toISOString()).toBe("2027-01-01T09:15:00.000Z");
+    });
+  });
+
   describe("minutes", () => {
     it("is one interval from now", () => {
       expect(firstRunAt(at("2026-12-19T10:07:30Z"), spec({ frequency: "minutes", interval: 15 })).toISOString()).toBe("2026-12-19T10:22:30.000Z");

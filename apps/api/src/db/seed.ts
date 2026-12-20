@@ -36,8 +36,8 @@ const DEMO_GROUPS = ["Comercial", "Financeiro", "Operações"] as const;
 type Queryable = Pick<Db, "select" | "insert">;
 
 const DEMO_SCHEDULES = [
-  { key: "sales-pipeline", frequency: "daily", hour: 6 },
-  { key: "cash-flow", frequency: "weekly", hour: 3 },
+  { key: "sales-pipeline", frequency: "daily", hour: 6, weekday: null },
+  { key: "cash-flow", frequency: "weekly", hour: 3, weekday: 1 }, // 03:00 UTC on Monday = 00:00 in Brasília
 ] as const;
 
 export async function seedDemoData(db: Queryable): Promise<void> {
@@ -100,7 +100,8 @@ export async function seedDemoData(db: Queryable): Promise<void> {
         reportId: reportIds.get(s.key)!,
         frequency: s.frequency,
         hour: s.hour,
-        nextRunAt: firstRunAt(new Date(), { frequency: s.frequency, hour: s.hour, minute: 0, interval: 1 }),
+        weekday: s.weekday,
+        nextRunAt: firstRunAt(new Date(), { frequency: s.frequency, hour: s.hour, minute: 0, interval: 1, weekday: s.weekday }),
       })),
     )
     .onConflictDoNothing();

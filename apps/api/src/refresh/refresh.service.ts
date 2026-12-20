@@ -1,5 +1,5 @@
 import { Inject, Injectable, NotFoundException } from "@nestjs/common";
-import { desc, eq } from "drizzle-orm";
+import { desc, eq, lt } from "drizzle-orm";
 import { ScheduleInput } from "@lumen/shared";
 import { AuthUser } from "../auth/auth.service";
 import { DB, Db } from "../db/db.module";
@@ -31,13 +31,22 @@ export class RefreshService {
 
   async setSchedule(reportId: string, input: ScheduleInput): Promise<RefreshScheduleRecord> {
     await this.findReport(reportId);
-    const values = { frequency: input.frequency, hour: input.hour, minute: input.minute, interval: input.interval, nextRunAt: firstRunAt(new Date(), input), updatedAt: new Date() };
+    const values = { frequency: input.frequency, hour: input.hour, minute: input.minute, interval: input.interval, weekday: input.weekday ?? null, nextRunAt: firstRunAt(new Date(), input), updatedAt: new Date() };
     const [schedule] = await this.db
       .insert(refreshSchedules)
       .values({ reportId, ...values })
       .onConflictDoUpdate({ target: refreshSchedules.reportId, set: values })
       .returning();
     return schedule;
+  }
+
+  /** Deletes run history older than `days` days and returns how many rows went away. */
+  async purgeOldRuns(now: Date, days: number): Promise<number> {
+    const removed = await this.db
+      .delete(refreshRuns)
+      .where(lt(refreshRuns.startedAt, new Date(now.getTime() - days * 24 * 60 * 60 * 1000)))
+      .returning({ id: refreshRuns.id });
+    return removed.length;
   }
 
   async clearSchedule(reportId: string): Promise<void> {

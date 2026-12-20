@@ -86,6 +86,8 @@ export const refreshSchedules = pgTable("refresh_schedules", {
   minute: integer("minute").notNull().default(0),
   /** Every N minutes / hours / days, depending on the frequency; 1 for daily and weekly. */
   interval: integer("interval_value").notNull().default(1),
+  /** UTC weekday (0 = Sunday) of a weekly schedule; null for the other frequencies. */
+  weekday: integer("weekday"),
   nextRunAt: timestamp("next_run_at", { withTimezone: true }).notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

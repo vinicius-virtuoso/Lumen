@@ -72,6 +72,7 @@ export class GroupsService {
       targetType: "group",
       targetId: id,
       metadata: { name: existing.name },
+      names: { target: existing.name },
     });
   }
 

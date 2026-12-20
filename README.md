@@ -34,9 +34,9 @@ Portal web em que administradores e gestores cadastram relatórios, decidem quem
 - **Três papéis**: administrador, gestor e usuário.
 - **Permissão por grupo e individual.** Um usuário vê um relatório se ele **ou algum grupo dele** tiver acesso (a soma dos dois). Não existe "negar": só liberar e remover. Dá para liberar pelo relatório ("Gerenciar acesso") ou pelo usuário (gaveta de detalhes).
 - **Relatórios**: cadastrar, editar, ativar e desativar. Um relatório desativado some para todos, até para quem tem acesso.
-- **Atualizações de dados**: agendamento flexível (a cada X minutos, a cada X horas no minuto escolhido, a cada X dias, diário ou semanal; horários em Brasília), "atualizar agora" e histórico de execuções. Com o provedor de demonstração toda atualização é marcada como **simulado**.
+- **Atualizações de dados**: agendamento flexível (a cada X minutos, a cada X horas no minuto escolhido, a cada X dias, diário ou semanal em um dia da semana à escolha; horários em Brasília), "atualizar agora" e histórico de execuções, que é apagado depois de 30 dias (`RUN_RETENTION_DAYS`). Com o provedor de demonstração toda atualização é marcada como **simulado**.
 - **Grupos e usuários**: só administradores criam contas, mudam perfis, montam grupos e excluem. Agendar, atualizar e liberar acesso ficam no menu Ações de cada relatório, com seleção em lote. O último administrador não pode ser removido nem rebaixado.
-- **Auditoria**: mudanças de permissão, de relatórios, de grupos e de usuários ficam registradas (quem, quando, o quê).
+- **Auditoria**: mudanças de permissão, de relatórios, de grupos e de usuários ficam registradas (quem, quando, o quê), com o **nome** do relatório, do grupo e da pessoa gravado no momento do evento: o registro continua legível mesmo depois de o item ser renomeado ou excluído.
 - **Página inicial e demonstração pública**: a raiz do site é uma página de apresentação; há um único login (e-mail e senha) e o perfil vem da conta. Três contas de teste são criadas pela semente (administrador, gestor e usuário, senha `lumen-demo`, listadas na tela de login quando `DEMO_MODE=true`), e os dados voltam ao estado inicial de tempos em tempos.
 
 | Papel | Relatórios | Grupos e permissões | Atualizações e auditoria | Usuários |
@@ -133,6 +133,7 @@ Este projeto foi escrito do zero. Ele não usa código, telas, textos, nomes ou 
 ## Limites conhecidos
 
 - A renovação silenciosa de sessão evita renovar duas vezes o mesmo token **dentro de uma instância** do servidor. Em várias instâncias, uma renovação duplicada rara poderia deslogar a pessoa.
-- Os horários de agendamento são digitados em horário de Brasília (UTC−3 fixo) e guardados em UTC. "Semanal" e "a cada X dias" contam a partir da primeira execução (sem dia da semana). "A cada X minutos" tem mínimo de 5 e o scheduler confere a cada minuto, então a precisão é de cerca de um minuto; o histórico de execuções não tem limpeza automática.
-- A auditoria mostra os identificadores, não os nomes, dos itens afetados.
+- Os horários de agendamento são digitados em horário de Brasília (UTC−3 fixo) e guardados em UTC, e o dia da semana acompanha a hora na conversão. "A cada X dias" conta a partir da primeira execução. "A cada X minutos" tem mínimo de 5 e o scheduler confere a cada minuto, então a precisão é de cerca de um minuto.
+- A limpeza do histórico de execuções é por idade (30 dias por padrão): não há limite por relatório.
+- Os registros de auditoria anteriores à gravação dos nomes mostram o nome **atual** do item, e só um código curto quando ele já foi excluído.
 - Sem multi-tenancy, sem construtor de relatórios e sem login Microsoft, de propósito.

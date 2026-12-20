@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import request from "supertest";
 import { refreshRuns, refreshSchedules, reports } from "../db/schema";
 import { RefreshResult, REPORT_PROVIDER, ReportProvider } from "../providers/report-provider";
+import { RefreshService } from "../refresh/refresh.service";
 import { SchedulerService } from "../refresh/scheduler.service";
 import { createTestApp, loginAs, TestContext } from "./helpers";
 
@@ -27,6 +28,21 @@ describe("refresh schedules and runs", () => {
   });
   beforeEach(async () => {
     await ctx.reset();
+  });
+
+  describe("run history cleanup", () => {
+    it("deletes runs older than the retention period and keeps the recent ones", async () => {
+      const report = await addReport("History");
+      const day = 24 * 60 * 60 * 1000;
+      const now = new Date("2026-12-19T12:00:00Z");
+      const run = (daysAgo: number) => ({ reportId: report.id, startedAt: new Date(now.getTime() - daysAgo * day), status: "succeeded" as const, simulated: true, trigger: "manual" as const });
+      await ctx.db.insert(refreshRuns).values([run(45), run(31), run(29), run(1)]);
+
+      const removed = await ctx.app.get(RefreshService).purgeOldRuns(now, 30);
+
+      expect(removed).toBe(2);
+      expect(await runsOf(report.id)).toHaveLength(2);
+    });
   });
 
   describe("scheduler", () => {
@@ -150,6 +166,20 @@ describe("refresh schedules and runs", () => {
       expect(new Date(days.body.nextRunAt).getUTCMinutes()).toBe(45);
 
       await put({ frequency: "minutes", interval: 1 }).expect(400);
+    });
+
+    it("PUT schedule weekly stores the weekday and plans the first run on that weekday (UTC)", async () => {
+      const manager = await loginAs(ctx, "MANAGER");
+      const report = await addReport("Weekly");
+
+      const res = await http().put(`/reports/${report.id}/refresh/schedule`).set(auth(manager.token)).send({ frequency: "weekly", hour: 9, minute: 30, weekday: 2 }).expect(200);
+
+      expect(res.body).toMatchObject({ frequency: "weekly", hour: 9, minute: 30, weekday: 2 });
+      const next = new Date(res.body.nextRunAt);
+      expect(next.getUTCDay()).toBe(2);
+      expect(next.getUTCHours()).toBe(9);
+      expect(next.getTime()).toBeGreaterThan(Date.now());
+      await http().put(`/reports/${report.id}/refresh/schedule`).set(auth(manager.token)).send({ frequency: "weekly", hour: 9, weekday: 8 }).expect(400);
     });
 
     it("PUT schedule rejects hourly frequency and out-of-range hours with 400", async () => {

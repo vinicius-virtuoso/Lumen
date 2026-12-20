@@ -142,6 +142,21 @@ describe("refresh", () => {
     expect(revalidatePath).toHaveBeenCalledWith("/admin/reports");
   });
 
+  it("saves a weekly schedule on a weekday, moving the weekday to UTC along with the hour", async () => {
+    await saveSchedule(form({ reportId: R, frequency: "weekly", weekday: "1", hour: "10", minute: "30" }));
+    expect(apiFetch).toHaveBeenLastCalledWith(`/reports/${R}/refresh/schedule`, { method: "PUT", body: JSON.stringify({ frequency: "weekly", hour: 13, minute: 30, interval: 1, weekday: 1 }) });
+
+    await saveSchedule(form({ reportId: R, frequency: "weekly", weekday: "6", hour: "22" }));
+    expect(apiFetch).toHaveBeenLastCalledWith(`/reports/${R}/refresh/schedule`, { method: "PUT", body: JSON.stringify({ frequency: "weekly", hour: 1, minute: 0, interval: 1, weekday: 0 }) });
+  });
+
+  it("rejects a weekday outside 0–6 without calling the API", async () => {
+    const result = await saveSchedule(form({ reportId: R, frequency: "weekly", weekday: "9", hour: "3" }));
+
+    expect(result.ok).toBe(false);
+    expect(apiFetch).not.toHaveBeenCalled();
+  });
+
   it("saves every N minutes without converting an hour, and a time-of-day schedule with its minute", async () => {
     await saveSchedule(form({ reportId: R, frequency: "minutes", interval: "15", hour: "9" }));
     expect(apiFetch).toHaveBeenLastCalledWith(`/reports/${R}/refresh/schedule`, { method: "PUT", body: JSON.stringify({ frequency: "minutes", hour: 0, minute: 0, interval: 15 }) });

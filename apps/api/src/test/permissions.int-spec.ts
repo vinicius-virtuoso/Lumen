@@ -1,7 +1,7 @@
 import request from "supertest";
 import { PermissionsService } from "../reports/permissions.service";
 import { groupMembers, groups, reportGroupPermissions, reportUserPermissions, reports } from "../db/schema";
-import { createTestApp, loginAs, TestContext } from "./helpers";
+import { createTestApp, createUser, loginAs, TestContext } from "./helpers";
 
 const MISSING = "00000000-0000-4000-8000-000000000000";
 
@@ -155,6 +155,21 @@ describe("reports and permissions", () => {
       await http().patch(`/reports/${report.id}`).set(auth(user.token)).send({ name: "Y" }).expect(403);
       await http().get(`/reports/${report.id}/permissions`).set(auth(user.token)).expect(403);
       await http().put(`/reports/${report.id}/permissions/groups/${group.id}`).set(auth(user.token)).expect(403);
+    });
+
+    it("permission entries name the report, the group and the person", async () => {
+      const manager = await loginAs(ctx, "MANAGER");
+      const person = await createUser(ctx.db, { email: "pessoa@example.com", name: "Dani Rocha" });
+      const report = await addReport("Pipeline de vendas");
+      const group = await addGroup("Comercial");
+      const base = `/reports/${report.id}/permissions`;
+
+      await http().put(`${base}/groups/${group.id}`).set(auth(manager.token)).expect(200);
+      await http().put(`${base}/users/${person.id}`).set(auth(manager.token)).expect(200);
+
+      const log: Array<{ action: string; names: Record<string, string> }> = (await http().get("/audit").set(auth(manager.token)).expect(200)).body;
+      expect(log.find((e) => e.action === "permission.group_granted")!.names).toEqual({ target: "Pipeline de vendas", group: "Comercial" });
+      expect(log.find((e) => e.action === "permission.user_granted")!.names).toEqual({ target: "Pipeline de vendas", user: "Dani Rocha" });
     });
 
     it("grant and revoke write audit entries, and repeating a grant writes only one", async () => {

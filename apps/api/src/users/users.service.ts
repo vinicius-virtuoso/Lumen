@@ -79,6 +79,7 @@ export class UsersService {
       targetType: "user",
       targetId: id,
       metadata: { email: existing.email },
+      names: { target: existing.name },
     });
   }
 

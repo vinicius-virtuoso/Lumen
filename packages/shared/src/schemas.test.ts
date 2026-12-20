@@ -37,6 +37,13 @@ describe("shared schemas", () => {
     expect(scheduleSchema.safeParse({ frequency: "hourly", hour: 6 }).success).toBe(false);
   });
 
+  it("scheduleSchema takes a weekday (0 = Sunday) for weekly only, and drops it for the other modes", () => {
+    expect(scheduleSchema.parse({ frequency: "weekly", hour: 6, weekday: 1 })).toMatchObject({ frequency: "weekly", weekday: 1 });
+    expect(scheduleSchema.safeParse({ frequency: "weekly", hour: 6, weekday: 7 }).success).toBe(false);
+    expect(scheduleSchema.safeParse({ frequency: "weekly", hour: 6, weekday: -1 }).success).toBe(false);
+    expect(scheduleSchema.parse({ frequency: "daily", hour: 6, weekday: 3 }).weekday).toBeUndefined();
+  });
+
   it("scheduleSchema accepts minutes, hours and days with their own limits", () => {
     expect(scheduleSchema.safeParse({ frequency: "minutes", interval: 5 }).success).toBe(true);
     expect(scheduleSchema.safeParse({ frequency: "minutes", interval: 4 }).success).toBe(false);

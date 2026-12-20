@@ -39,6 +39,18 @@ export class SchedulerService {
     return started;
   }
 
+  /** Run history is kept for RUN_RETENTION_DAYS (default 30) days; the last refresh time of each report stays on the report. */
+  @Cron(CronExpression.EVERY_DAY_AT_3AM)
+  async cleanupRuns(): Promise<void> {
+    if (process.env.SCHEDULER_ENABLED === "false") return;
+    const days = Number(process.env.RUN_RETENTION_DAYS ?? 30);
+    try {
+      await this.refresh.purgeOldRuns(new Date(), Number.isFinite(days) && days >= 1 ? days : 30);
+    } catch (error) {
+      this.logger.error("run history cleanup failed", error instanceof Error ? error.stack : String(error));
+    }
+  }
+
   @Cron(CronExpression.EVERY_MINUTE)
   async onMinute(): Promise<void> {
     if (process.env.SCHEDULER_ENABLED === "false") return;

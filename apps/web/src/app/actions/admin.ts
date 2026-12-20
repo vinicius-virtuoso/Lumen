@@ -3,7 +3,7 @@
 import { SCHEDULE_LIMITS, createGroupSchema, createReportSchema, createUserSchema, scheduleSchema } from "@lumen/shared";
 import { revalidatePath } from "next/cache";
 import { ApiError, apiFetch } from "@/lib/api";
-import { hasTimeOfDay, utcHour } from "@/lib/format";
+import { hasTimeOfDay, utcHour, utcWeekday } from "@/lib/format";
 
 export type ActionResult = { ok: true; message: string } | { ok: false; error: string };
 
@@ -149,18 +149,21 @@ export async function saveSchedule(data: FormData): Promise<ActionResult> {
   const reportId = text(data, "reportId");
   const frequency = text(data, "frequency");
   const number = (name: string, fallback: number) => (text(data, name) === "" ? fallback : Number(text(data, name)));
-  const parsed = scheduleSchema.safeParse({ frequency, hour: number("hour", 0), minute: number("minute", 0), interval: number("interval", 1) });
+  const parsed = scheduleSchema.safeParse({ frequency, hour: number("hour", 0), minute: number("minute", 0), interval: number("interval", 1), weekday: text(data, "weekday") === "" ? undefined : Number(text(data, "weekday")) });
   if (!parsed.success) {
     const field = parsed.error.issues[0].path[0];
     const limits = SCHEDULE_LIMITS[frequency as keyof typeof SCHEDULE_LIMITS];
     if (field === "interval" && limits) return fail(`Use um intervalo de ${limits.min} a ${limits.max}.`);
     if (field === "minute") return fail("Escolha um minuto de 0 a 59.");
     if (field === "hour") return fail("Escolha uma hora de 0 a 23 (horário de Brasília).");
+    if (field === "weekday") return fail("Escolha um dia da semana.");
     return fail("Escolha como o relatório será atualizado.");
   }
   // The form speaks Brasília time; the API stores UTC. Only the modes that run at a time of day have an hour.
   const hour = hasTimeOfDay(parsed.data.frequency) ? utcHour(parsed.data.hour) : 0;
-  return change(`/reports/${reportId}/refresh/schedule`, json("PUT", { ...parsed.data, hour }), "Agendamento salvo.", ["/admin/reports"]);
+  // The weekday moves with the hour: 22:00 on a Saturday in Brasília is already Sunday in UTC.
+  const weekday = parsed.data.weekday === undefined ? undefined : utcWeekday(parsed.data.weekday, parsed.data.hour);
+  return change(`/reports/${reportId}/refresh/schedule`, json("PUT", { ...parsed.data, hour, weekday }), "Agendamento salvo.", ["/admin/reports"]);
 }
 
 export async function clearSchedule(data: FormData): Promise<ActionResult> {

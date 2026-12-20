@@ -1,19 +1,12 @@
 import type { Metadata } from "next";
 import { PageHeader, tableClass, tdClass, thClass } from "@/components/admin/ui";
 import { apiFetch } from "@/lib/api";
-import { auditLabel } from "@/lib/audit-labels";
+import { auditLabel, describeAudit } from "@/lib/audit-labels";
 import { formatDateTime } from "@/lib/format";
 import { requireRole } from "@/lib/guard";
 import type { AuditEntry } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Auditoria" };
-
-const details = (metadata: AuditEntry["metadata"]) =>
-  metadata
-    ? Object.entries(metadata)
-        .map(([key, value]) => `${key}: ${String(value)}`)
-        .join(" · ")
-    : "";
 
 export default async function AuditPage() {
   await requireRole("ADMIN", "MANAGER");
@@ -38,7 +31,7 @@ export default async function AuditPage() {
                 <td className={`${tdClass} whitespace-nowrap px-5 text-muted-foreground`}>{formatDateTime(entry.createdAt)}</td>
                 <td className={tdClass}>{entry.actorName ?? "—"}</td>
                 <td className={`${tdClass} font-medium`}>{auditLabel(entry.action)}</td>
-                <td className={`${tdClass} font-mono text-xs text-muted-foreground`}>{details(entry.metadata)}</td>
+                <td className={`${tdClass} text-muted-foreground`}>{describeAudit(entry)}</td>
               </tr>
             ))}
             {entries.length === 0 && (

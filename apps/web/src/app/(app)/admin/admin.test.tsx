@@ -192,7 +192,7 @@ describe("report permissions panel", () => {
 
 describe("audit page", () => {
   const entry = (id: string, action: string, createdAt: string, actorName: string | null) => ({
-    id, actorId: "a", actorName, action, targetType: "report", targetId: "r", metadata: null, createdAt,
+    id, actorId: "a", actorName, action, targetType: "report", targetId: "r", metadata: null, names: {} as Record<string, string>, createdAt,
   });
 
   it("lists entries newest first, in the order the API returns them", async () => {
@@ -213,6 +213,20 @@ describe("audit page", () => {
     expect(within(rows[0]).getByText("Demo Gestor")).toBeInTheDocument();
     expect(within(rows[1]).getByText(/relatório atualizado/i)).toBeInTheDocument();
     expect(within(rows[2]).getByText(/usuário criado/i)).toBeInTheDocument();
+  });
+
+  it("shows the names of the report, group and person instead of ids", async () => {
+    getSession.mockResolvedValue(session("ADMIN"));
+    api({
+      "/audit": [
+        { ...entry("1", "permission.group_granted", "2026-12-19T12:00:00.000Z", "Demo Gestor"), targetId: "11111111-aaaa-4bbb-8ccc-222222222222", metadata: { groupId: "33333333-aaaa-4bbb-8ccc-444444444444" }, names: { target: "Pipeline de vendas", group: "Comercial" } },
+      ],
+    });
+
+    render(await AuditPage());
+
+    expect(screen.getByText("Relatório Pipeline de vendas · Grupo Comercial")).toBeInTheDocument();
+    expect(screen.queryByText(/11111111|33333333/)).not.toBeInTheDocument();
   });
 
   it("falls back to the raw action name for an action it has no label for", async () => {

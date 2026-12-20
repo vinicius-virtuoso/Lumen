@@ -54,11 +54,14 @@ export const scheduleSchema = z
     hour: z.number().int().min(0).max(23).default(0),
     minute: z.number().int().min(0).max(59).default(0),
     interval: z.number().int().min(1).default(1),
+    /** UTC weekday, 0 = Sunday. Only "weekly" uses it; without one, weekly repeats every 7 days from the first run. */
+    weekday: z.number().int().min(0).max(6).optional(),
   })
   .superRefine((value, ctx) => {
     const { min, max } = SCHEDULE_LIMITS[value.frequency];
     if (value.interval < min || value.interval > max) ctx.addIssue({ code: "custom", path: ["interval"], message: `interval must be between ${min} and ${max}` });
-  });
+  })
+  .transform((value) => (value.frequency === "weekly" ? value : { ...value, weekday: undefined }));
 
 export type LoginInput = z.infer<typeof loginSchema>;
 export type CreateUserInput = z.infer<typeof createUserSchema>;

@@ -11,6 +11,14 @@ export const brasiliaHour = (utcHour: number) => String((((utcHour - 3) % 24) + 
 /** The UTC hour (what the API stores) for a Brasília hour. */
 export const utcHour = (brasiliaHour: number) => (brasiliaHour + 3) % 24;
 
+/** The UTC weekday (0 = Sunday) of a Brasília weekday and hour: from 21:00 on, Brasília is already the next day in UTC. */
+export const utcWeekday = (brasiliaWeekday: number, brasiliaHour: number) => (brasiliaWeekday + (brasiliaHour + 3 >= 24 ? 1 : 0)) % 7;
+
+/** The Brasília weekday of a UTC weekday and hour: before 03:00 UTC, Brasília is still the previous day. */
+export const brasiliaWeekday = (utcWeekdayValue: number, utcHourValue: number) => (utcWeekdayValue - (utcHourValue < 3 ? 1 : 0) + 7) % 7;
+
+export const WEEKDAYS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"] as const;
+
 /** Frequencies that run at a time of day (the others repeat from the moment they are saved). */
 export const hasTimeOfDay = (frequency: string) => frequency === "days" || frequency === "daily" || frequency === "weekly";
 
@@ -18,8 +26,8 @@ const clock = (utcHourValue: number, minute: number) => `${brasiliaHour(utcHourV
 const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
 
 /** The schedule in words, with the time of day in Brasília (the schedule stores UTC). */
-export function describeSchedule(schedule: { frequency: string; hour: number; minute: number; interval: number }): string {
-  const { frequency, hour, minute, interval } = schedule;
+export function describeSchedule(schedule: { frequency: string; hour: number; minute: number; interval: number; weekday?: number | null }): string {
+  const { frequency, hour, minute, interval, weekday } = schedule;
   switch (frequency) {
     case "minutes":
       return interval === 1 ? "A cada minuto" : `A cada ${interval} minutos`;
@@ -27,8 +35,11 @@ export function describeSchedule(schedule: { frequency: string; hour: number; mi
       return `${interval === 1 ? "Toda hora" : `A cada ${interval} horas`}, no minuto ${minute}`;
     case "days":
       return `A cada ${plural(interval, "dia", "dias")} às ${clock(hour, minute)} (Brasília)`;
-    case "weekly":
-      return `Semanal às ${clock(hour, minute)} (Brasília)`;
+    case "weekly": {
+      if (weekday == null) return `Semanal às ${clock(hour, minute)} (Brasília)`;
+      const day = brasiliaWeekday(weekday, hour);
+      return `${day === 0 || day === 6 ? "Todo" : "Toda"} ${WEEKDAYS[day]} às ${clock(hour, minute)} (Brasília)`;
+    }
     default:
       return `Diária às ${clock(hour, minute)} (Brasília)`;
   }

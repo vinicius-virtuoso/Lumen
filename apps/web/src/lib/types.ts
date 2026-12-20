@@ -31,8 +31,8 @@ export type RefreshRun = {
   message: string | null;
 };
 export type ScheduleFrequency = "minutes" | "hours" | "days" | "daily" | "weekly";
-/** hour is UTC; minute and interval have the meaning given by the frequency (see SCHEDULE_LIMITS in @lumen/shared). */
-export type RefreshSchedule = { reportId: string; frequency: ScheduleFrequency; hour: number; minute: number; interval: number; nextRunAt: string };
+/** hour and weekday (0 = Sunday) are UTC; minute and interval have the meaning given by the frequency (see SCHEDULE_LIMITS in @lumen/shared). */
+export type RefreshSchedule = { reportId: string; frequency: ScheduleFrequency; hour: number; minute: number; interval: number; weekday?: number | null; nextRunAt: string };
 export type RefreshState = { schedule: RefreshSchedule | null; runs: RefreshRun[] };
 
 export type AuditEntry = {
@@ -43,5 +43,7 @@ export type AuditEntry = {
   targetType: string | null;
   targetId: string | null;
   metadata: Record<string, unknown> | null;
+  /** Names of the item, person and group the entry is about, when known. */
+  names: { target?: string; user?: string; group?: string };
   createdAt: string;
 };
