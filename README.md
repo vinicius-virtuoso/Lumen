@@ -14,7 +14,7 @@ Portal web em que **administradores e gestores** cadastram relatórios, decidem 
 - **Três papéis**: administrador, gestor e usuário.
 - **Permissão por grupo e individual.** Um usuário vê um relatório se ele **ou algum grupo dele** tiver acesso (a soma dos dois). Não existe "negar": só liberar e remover.
 - **Relatórios**: cadastrar, editar, ativar e desativar. Um relatório desativado some para todos, até para quem tem acesso.
-- **Atualizações de dados**: agendamento diário ou semanal (hora em UTC), "atualizar agora" e histórico de execuções. Com o provedor de demonstração toda atualização é marcada como **simulado**.
+- **Atualizações de dados**: agendamento diário ou semanal (hora de Brasília), "atualizar agora" e histórico de execuções. Com o provedor de demonstração toda atualização é marcada como **simulado**.
 - **Grupos e usuários**: só administradores criam contas, mudam perfis, montam grupos e excluem. Agendar, atualizar e liberar acesso ficam no menu Ações de cada relatório, com seleção em lote. O último administrador não pode ser removido nem rebaixado.
 - **Auditoria**: mudanças de permissão, de relatórios, de grupos e de usuários ficam registradas (quem, quando, o quê).
 - **Demonstração pública**: há um único login (e-mail e senha) e o perfil vem da conta. Três contas de teste são criadas pela semente (administrador, gestor e usuário, senha `lumen-demo`, listadas na tela de login quando `DEMO_MODE=true`), e os dados voltam ao estado inicial de tempos em tempos.
@@ -111,6 +111,6 @@ Este projeto foi escrito do zero. Ele não usa código, telas, textos, nomes ou 
 ## Limites conhecidos
 
 - A renovação silenciosa de sessão evita renovar duas vezes o mesmo token **dentro de uma instância** do servidor. Em várias instâncias, uma renovação duplicada rara poderia deslogar a pessoa.
-- Os horários de agendamento são em UTC e "semanal" significa de 7 em 7 dias a partir da primeira execução (sem dia da semana nem fuso).
+- Os horários de agendamento são digitados em horário de Brasília (UTC−3 fixo) e guardados em UTC; "semanal" significa de 7 em 7 dias a partir da primeira execução (sem dia da semana).
 - A auditoria mostra os identificadores, não os nomes, dos itens afetados.
 - Sem multi-tenancy, sem construtor de relatórios e sem login Microsoft, de propósito.

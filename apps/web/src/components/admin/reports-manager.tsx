@@ -25,7 +25,7 @@ export type ReportRow = {
   /** Individual grants. */
   users: Array<{ id: string; name: string; detail: string }>;
   schedule: RefreshSchedule | null;
-  /** The schedule already worded for people, e.g. "Diária às 06:00 UTC"; null when nothing is scheduled. */
+  /** The schedule already worded for people, e.g. "Diária às 03:00 (Brasília)"; null when nothing is scheduled. */
   scheduleText: string | null;
   runs: RefreshRun[];
 };

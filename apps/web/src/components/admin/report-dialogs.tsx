@@ -4,7 +4,7 @@ import { clearSchedule, grantPermission, revokePermission, runRefresh, saveSched
 import { AnimatedBadge } from "@/components/motion/animated-badge";
 import { Button } from "@/components/motion/button/base";
 import { FormSelect } from "@/components/ui/form-select";
-import { formatDateTime } from "@/lib/format";
+import { brasiliaHour, formatDateTime } from "@/lib/format";
 import type { RefreshRun, RefreshSchedule } from "@/lib/types";
 import { ActionForm } from "./action-form";
 import { Dialog } from "./dialog";
@@ -27,7 +27,7 @@ export function ScheduleDialog({ open, onOpenChange, reportId, name, schedule, s
       <ActionForm action={saveSchedule} resetOnSuccess={false} className="mt-5 flex flex-wrap items-start gap-3">
         <input type="hidden" name="reportId" value={reportId} />
         <FormSelect label="Frequência" name="frequency" defaultValue={schedule?.frequency ?? "daily"} options={FREQUENCIES} className="w-40" />
-        <ScheduleHour defaultValue={schedule?.hour ?? 6} />
+        <ScheduleHour defaultValue={schedule ? Number(brasiliaHour(schedule.hour)) : 3} />
         <div className="self-end">
           <Button type="submit" variant="outline" size="md">
             Salvar agendamento

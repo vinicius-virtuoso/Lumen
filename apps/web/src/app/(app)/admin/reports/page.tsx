@@ -9,7 +9,7 @@ import type { AdminUser, Group, RefreshSchedule, RefreshState, ReportPermissions
 export const metadata: Metadata = { title: "Gerenciar relatórios" };
 
 const describe = (schedule: RefreshSchedule) =>
-  `${schedule.frequency === "daily" ? "Diária" : "Semanal"} às ${String(schedule.hour).padStart(2, "0")}:00 UTC (${brasiliaHour(schedule.hour)}:00 em Brasília)`;
+  `${schedule.frequency === "daily" ? "Diária" : "Semanal"} às ${brasiliaHour(schedule.hour)}:00 (Brasília)`;
 
 export default async function AdminReportsPage() {
   await requireRole("ADMIN", "MANAGER");

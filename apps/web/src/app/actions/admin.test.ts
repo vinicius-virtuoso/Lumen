@@ -135,10 +135,10 @@ describe("users", () => {
 });
 
 describe("refresh", () => {
-  it("saves a schedule with the hour as a number", async () => {
+  it("saves a schedule converting the Brasília hour to the UTC the API stores", async () => {
     await saveSchedule(form({ reportId: R, frequency: "weekly", hour: "3" }));
 
-    expect(apiFetch).toHaveBeenCalledWith(`/reports/${R}/refresh/schedule`, { method: "PUT", body: JSON.stringify({ frequency: "weekly", hour: 3 }) });
+    expect(apiFetch).toHaveBeenCalledWith(`/reports/${R}/refresh/schedule`, { method: "PUT", body: JSON.stringify({ frequency: "weekly", hour: 6 }) });
     expect(revalidatePath).toHaveBeenCalledWith("/admin/reports");
   });
 

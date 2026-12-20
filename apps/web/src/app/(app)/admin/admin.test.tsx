@@ -247,7 +247,7 @@ describe("report management page", () => {
     render(await AdminReportsPage());
 
     expect(screen.getByText("Comercial")).toBeInTheDocument();
-    expect(screen.getByText(/Diária às 06:00 UTC \(03:00 em Brasília\)/)).toBeInTheDocument();
+    expect(screen.getByText(/Diária às 03:00 \(Brasília\)/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: /ações de pipeline de vendas/i }));
     expect(screen.getByRole("menuitem", { name: "Atualizar agora" })).toBeInTheDocument();
     await userEvent.click(screen.getByRole("menuitem", { name: "Agendamento" }));

@@ -3,6 +3,7 @@
 import { createGroupSchema, createReportSchema, createUserSchema, scheduleSchema } from "@lumen/shared";
 import { revalidatePath } from "next/cache";
 import { ApiError, apiFetch } from "@/lib/api";
+import { utcHour } from "@/lib/format";
 
 export type ActionResult = { ok: true; message: string } | { ok: false; error: string };
 
@@ -147,8 +148,9 @@ export async function deleteUser(data: FormData): Promise<ActionResult> {
 export async function saveSchedule(data: FormData): Promise<ActionResult> {
   const reportId = text(data, "reportId");
   const parsed = scheduleSchema.safeParse({ frequency: text(data, "frequency"), hour: Number(text(data, "hour")) });
-  if (!parsed.success) return fail("Escolha a frequência e uma hora de 0 a 23 (UTC).");
-  return change(`/reports/${reportId}/refresh/schedule`, json("PUT", parsed.data), "Agendamento salvo.", ["/admin/reports"]);
+  if (!parsed.success) return fail("Escolha a frequência e uma hora de 0 a 23 (horário de Brasília).");
+  // The form speaks Brasília time; the API stores UTC.
+  return change(`/reports/${reportId}/refresh/schedule`, json("PUT", { ...parsed.data, hour: utcHour(parsed.data.hour) }), "Agendamento salvo.", ["/admin/reports"]);
 }
 
 export async function clearSchedule(data: FormData): Promise<ActionResult> {

@@ -7,10 +7,8 @@ export function navFor(role: Role): NavItem[] {
   const items: NavItem[] = [{ href: "/reports", label: "Relatórios" }];
   if (role === "USER") return items;
 
-  items.push(
-    { href: "/admin/reports", label: "Gerenciar relatórios" },
-    { href: "/admin/audit", label: "Auditoria" },
-  );
+  items.push({ href: "/admin/reports", label: "Gerenciar relatórios" });
   if (role === "ADMIN") items.push({ href: "/admin/users", label: "Usuários" });
+  items.push({ href: "/admin/audit", label: "Auditoria" });
   return items;
 }
