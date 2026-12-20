@@ -8,7 +8,7 @@ import { ThemeToggle } from "@/components/motion/theme-toggle";
 import { cn } from "@/lib/utils";
 import type { ReportSummary } from "@/lib/types";
 import type { NavItem } from "./nav";
-import { NAV_ICONS } from "./sidebar-nav";
+import { FALLBACK_NAV_ICON, NAV_ICONS } from "./nav-icons";
 import { SignOutButton } from "./sign-out-button";
 
 const ROLE_LABEL = { ADMIN: "Administrador", MANAGER: "Gestor", USER: "Usuário" } as const;
@@ -105,9 +105,10 @@ export function ViewerMenu({ user, reports, nav }: Props) {
             {adminLinks.length > 0 && (
               <nav aria-label="Administração" className="flex flex-col gap-0.5 border-t border-border pt-3">
                 {adminLinks.map((item) => {
-                  const Icon = NAV_ICONS[item.href] ?? FileBarChart;
+                  const Icon = NAV_ICONS[item.href] ?? FALLBACK_NAV_ICON;
+                  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
                   return (
-                    <Link key={item.href} href={item.href} className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground">
+                    <Link key={item.href} href={item.href} aria-current={active ? "page" : undefined} className={cn("flex items-center gap-3 rounded-lg px-2 py-2 text-sm font-medium transition-colors", active ? "bg-primary/10 text-primary" : "text-muted-foreground hover:bg-muted hover:text-foreground")}>
                       <Icon aria-hidden className="size-4 shrink-0" />
                       {item.label}
                     </Link>
