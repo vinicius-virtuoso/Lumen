@@ -4,11 +4,11 @@ import { FileBarChart, Menu, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
-import { ThemeToggle } from "@/components/motion/theme-toggle";
 import { cn } from "@/lib/utils";
 import type { ReportSummary } from "@/lib/types";
 import type { NavItem } from "./nav";
 import { FALLBACK_NAV_ICON, NAV_ICONS } from "./nav-icons";
+import { ThemeButton } from "./theme-button";
 import { SignOutButton } from "./sign-out-button";
 
 const ROLE_LABEL = { ADMIN: "Administrador", MANAGER: "Gestor", USER: "Usuário" } as const;
@@ -125,12 +125,7 @@ export function ViewerMenu({ user, reports, nav }: Props) {
                 </p>
               </div>
               <div className="flex items-center gap-2">
-                <div className="flex items-center gap-1.5">
-                  <ThemeToggle variant="circle" start="center" className="size-8 shrink-0 rounded-lg text-muted-foreground transition-colors hover:bg-muted hover:text-foreground" />
-                  <span aria-hidden className="text-xs text-muted-foreground">
-                    Tema
-                  </span>
-                </div>
+                <ThemeButton />
                 <SignOutButton />
               </div>
             </div>
