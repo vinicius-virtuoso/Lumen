@@ -16,35 +16,37 @@ const POINTS = [
 
 export default function LoginPage() {
   return (
-    <main className="grid min-h-dvh lg:grid-cols-2">
-      <section className="hidden flex-col justify-between bg-gradient-to-br from-indigo-600 to-indigo-900 p-12 text-white lg:flex">
+    <main className="grid min-h-dvh lg:grid-cols-[1.1fr_1fr]">
+      <section className="hidden flex-col justify-center gap-10 px-16 py-12 lg:flex xl:px-24">
         <div className="flex items-center gap-3">
-          <span aria-hidden className="grid size-9 place-items-center rounded-xl bg-white/15 text-base font-bold">
+          <span aria-hidden className="grid size-10 place-items-center rounded-xl bg-primary text-lg font-bold text-primary-foreground">
             L
           </span>
-          <span className="text-lg font-semibold tracking-tight">Lumen</span>
+          <span className="text-2xl font-semibold tracking-tight">Lumen</span>
         </div>
         <div>
-          <h2 className="max-w-md text-4xl font-semibold leading-tight tracking-tight">Os relatórios certos para as pessoas certas.</h2>
+          <h2 className="max-w-md text-4xl leading-tight font-semibold tracking-tight">
+            Os relatórios certos para <span className="text-primary">as pessoas certas.</span>
+          </h2>
           <ul className="mt-10 flex max-w-md flex-col gap-6">
             {POINTS.map(({ icon: Icon, title, text }) => (
               <li key={title} className="flex gap-4">
-                <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/15">
+                <span aria-hidden className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
                   <Icon className="size-5" />
                 </span>
                 <div>
                   <p className="font-medium">{title}</p>
-                  <p className="mt-0.5 text-sm text-white/75">{text}</p>
+                  <p className="mt-0.5 text-sm text-muted-foreground">{text}</p>
                 </div>
               </li>
             ))}
           </ul>
         </div>
-        <p className="text-xs text-white/60">Projeto de portfólio com dados fictícios.</p>
+        <p className="text-xs text-muted-foreground">Projeto de portfólio com dados fictícios.</p>
       </section>
 
-      <section className="flex items-center justify-center px-6 py-12">
-        <div className="w-full max-w-sm">
+      <section className="flex items-center justify-center px-4 py-12 sm:px-6">
+        <div className="w-full max-w-md rounded-2xl border border-border bg-card/85 p-8 shadow-lg backdrop-blur">
           <h1 className="text-2xl font-semibold tracking-tight">Entrar no Lumen</h1>
           <p className="mt-1.5 mb-8 text-sm text-muted-foreground">Entre para ver os relatórios liberados para você.</p>
           <LoginForm demo={demoModeOn()} />

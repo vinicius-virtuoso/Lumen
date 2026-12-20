@@ -21,7 +21,7 @@ vi.mock("next/link", () => ({
 }));
 
 import { ApiError } from "@/lib/api";
-import ReportPage from "./[id]/page";
+import ReportPage from "@/app/(viewer)/reports/[id]/page";
 import ReportsPage from "./page";
 
 const view = (over: Record<string, unknown> = {}) => ({
