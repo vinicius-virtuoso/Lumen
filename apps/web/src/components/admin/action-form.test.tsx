@@ -2,14 +2,15 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { glassMock, toastSpy } from "@/test/glass-mock";
 
-vi.mock("@/components/glass", () => glassMock);
+const toastSpy = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn() }));
+vi.mock("@/components/motion/animated-toast-stack", () => ({ toast: toastSpy }));
 
 import { ActionForm } from "./action-form";
 
 beforeEach(() => {
-  toastSpy.mockReset();
+  toastSpy.success.mockReset();
+  toastSpy.error.mockReset();
 });
 
 describe("ActionForm", () => {
@@ -24,7 +25,7 @@ describe("ActionForm", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Criar" }));
 
-    await waitFor(() => expect(toastSpy).toHaveBeenCalledWith("Grupo criado."));
+    await waitFor(() => expect(toastSpy.success).toHaveBeenCalledWith("Grupo criado."));
     expect((action.mock.calls[0][0] as FormData).get("name")).toBe("Logística");
   });
 
@@ -38,7 +39,7 @@ describe("ActionForm", () => {
 
     await userEvent.click(screen.getByRole("button", { name: "Excluir" }));
 
-    await waitFor(() => expect(toastSpy).toHaveBeenCalledWith("Não foi possível concluir", { description: "Você não tem permissão para isso." }));
+    await waitFor(() => expect(toastSpy.error).toHaveBeenCalledWith("Não foi possível concluir", { description: "Você não tem permissão para isso." }));
   });
 
   it("clears the fields after a success, but keeps them after an error", async () => {
@@ -53,11 +54,11 @@ describe("ActionForm", () => {
 
     await userEvent.type(field, "Vendas");
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
-    await waitFor(() => expect(toastSpy).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(toastSpy.error).toHaveBeenCalledTimes(1));
     expect(field).toHaveValue("Vendas");
 
     await userEvent.click(screen.getByRole("button", { name: "Salvar" }));
-    await waitFor(() => expect(toastSpy).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(toastSpy.success).toHaveBeenCalledTimes(1));
     expect(field).toHaveValue("");
   });
 });

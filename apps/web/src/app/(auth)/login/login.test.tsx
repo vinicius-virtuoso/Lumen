@@ -1,9 +1,7 @@
 // @vitest-environment jsdom
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { glassMock } from "@/test/glass-mock";
 
-vi.mock("@/components/glass", () => glassMock);
 vi.mock("@/app/actions/auth", () => ({ signIn: vi.fn(), signOut: vi.fn() }));
 
 import LoginPage from "./page";

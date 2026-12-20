@@ -40,7 +40,7 @@ Portal web em que **administradores e gestores** cadastram relatórios, decidem 
 - **Next.js como BFF.** O navegador nunca fala com a API: o servidor do Next guarda os tokens em cookies `httpOnly`, renova o token de acesso em silêncio (`proxy.ts`) e repassa as chamadas. Isso evita CORS e cookies entre domínios.
 - **Provedor plugável.** `ReportProvider` esconde de onde vem o conteúdo de um relatório e como ele é atualizado. `REPORT_PROVIDER=demo` (padrão) ou `powerbi`. Um valor desconhecido faz a API falhar na subida.
 - **Um único lugar decide o acesso.** `PermissionsService` monta a condição SQL de "quem vê o quê" e a usa na listagem, no detalhe e na visualização.
-- **Interface**: tema escuro com âmbar; cartões, tabelas e gráficos são superfícies sólidas e só os controles (botões, campos, seletores, diálogos, avisos) usam o [Liquid Glass UI](https://liquidglass.onemorethink.dev/) (MIT), copiado para `apps/web/src/components/liquid-glass` sem alterações.
+- **Interface**: visual de SaaS, claro e limpo, com modo escuro (segue o sistema e tem botão na barra lateral). Os componentes (botões, campos, seletores, tabela, diálogo, avisos, gráficos) vêm do [beUI](https://beui.dev/) (MIT, sobre Tailwind e Motion), copiados para `apps/web/src/components/motion` e `charts`; o que é do projeto (layout, `FormSelect`, textos em português) fica fora dessas pastas.
 
 ## Decisões de segurança
 
@@ -94,7 +94,7 @@ pnpm typecheck && pnpm lint && pnpm test && pnpm test:int && pnpm build
 - `pnpm test:int`: testes de integração da API contra um PostgreSQL de verdade (autenticação, papéis, permissões, atualizações, reset da demonstração).
 - O CI (`.github/workflows/ci.yml`) roda tudo isso e ainda **sobe a API compilada** (`dist/`), porque os testes passam pelo ts-jest e a produção roda o resultado do `tsc`.
 
-Os controles de vidro desenham em WebGL, que o jsdom não tem: nos testes eles são trocados por elementos simples, então **o visual do vidro é conferido a olho no navegador, não por teste**.
+Os testes da web renderizam os componentes reais do beUI no jsdom (com `ResizeObserver` e `IntersectionObserver` simulados). **Animações e aparência são conferidas a olho no navegador, não por teste.**
 
 ## Publicar (gratuito, sem cartão)
 

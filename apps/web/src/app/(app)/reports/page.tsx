@@ -1,5 +1,8 @@
+import { ArrowUpRight, FileBarChart } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { PageHeader } from "@/components/admin/ui";
+import { Card, CARD_TARGET_CLASS } from "@/components/motion/card";
 import { apiFetch } from "@/lib/api";
 import type { ReportSummary } from "@/lib/types";
 
@@ -9,24 +12,36 @@ export default async function ReportsPage() {
   const reports = await apiFetch<ReportSummary[]>("/reports");
 
   return (
-    <div className="mx-auto max-w-5xl">
-      <h1 className="text-2xl font-semibold tracking-tight">Relatórios</h1>
-      <p className="mt-1 mb-8 text-sm text-muted">Os relatórios que você pode ver.</p>
+    <div className="flex flex-col gap-8">
+      <PageHeader title="Relatórios" description="Os relatórios que você pode ver." />
 
       {reports.length === 0 ? (
-        <p className="rounded-2xl border border-border bg-surface p-8 text-muted">Nenhum relatório disponível para você ainda. Peça acesso a um gestor.</p>
+        <p className="rounded-2xl border border-dashed border-border bg-card p-10 text-center text-sm text-muted-foreground">
+          Nenhum relatório disponível para você ainda. Peça acesso a um gestor.
+        </p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
           {reports.map((report) => (
             <li key={report.id}>
-              <Link
-                href={`/reports/${report.id}`}
-                className="block h-full rounded-2xl border border-border bg-surface p-6 transition-colors hover:border-amber/50 hover:bg-surface-raised"
-              >
-                <h2 className="text-lg font-medium">{report.name}</h2>
-                {report.description && <p className="mt-2 text-sm text-muted">{report.description}</p>}
-                {!report.isActive && <p className="mt-3 inline-block rounded-full border border-border px-2 py-0.5 text-xs text-muted">Desativado</p>}
-              </Link>
+              <Card interactive className="relative h-full">
+                <div className="flex flex-col gap-4 px-6">
+                  <div className="flex items-start justify-between">
+                    <span aria-hidden className="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
+                      <FileBarChart className="size-5" />
+                    </span>
+                    <ArrowUpRight aria-hidden className="size-4 text-muted-foreground" />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-semibold tracking-tight">
+                      <Link href={`/reports/${report.id}`} className={CARD_TARGET_CLASS}>
+                        {report.name}
+                      </Link>
+                    </h2>
+                    {report.description && <p className="mt-1.5 text-sm text-muted-foreground">{report.description}</p>}
+                  </div>
+                  {!report.isActive && <p className="w-fit rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs text-muted-foreground">Desativado</p>}
+                </div>
+              </Card>
             </li>
           ))}
         </ul>

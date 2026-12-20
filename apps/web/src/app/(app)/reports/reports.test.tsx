@@ -108,8 +108,8 @@ describe("report page", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "Pipeline de vendas" })).toBeInTheDocument();
     expect(screen.getByText(/1\.284\.000/)).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /receita por mês/i })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: /oportunidades por etapa/i })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /receita por mês/i })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: /oportunidades por etapa/i })).toBeInTheDocument();
   });
 
   it("gives screen readers each chart's values as a table", async () => {
@@ -117,9 +117,9 @@ describe("report page", () => {
 
     render(await ReportPage(params()));
 
-    const table = screen.getByRole("table", { name: /oportunidades por etapa/i });
-    expect(within(table).getByRole("cell", { name: "Prospecção" })).toBeInTheDocument();
-    expect(within(table).getByRole("cell", { name: "42" })).toBeInTheDocument();
+    const table = screen.getByRole("table", { name: /dados de oportunidades por etapa/i });
+    expect(within(table).getByText("Prospecção")).toBeInTheDocument();
+    expect(within(table).getByText("42")).toBeInTheDocument();
   });
 
   it("shows the last refresh time, or says there was none", async () => {

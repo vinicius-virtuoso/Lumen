@@ -2,7 +2,7 @@
 
 import { useRef, useTransition } from "react";
 import type { ActionResult } from "@/app/actions/admin";
-import { toast } from "@/components/glass";
+import { toast } from "@/components/motion/animated-toast-stack";
 
 type Props = {
   action: (data: FormData) => Promise<ActionResult>;
@@ -12,7 +12,7 @@ type Props = {
   resetOnSuccess?: boolean;
 };
 
-/** A form that runs a server action, answers with a glass toast and keeps the page's data fresh (the action revalidates). */
+/** A form that runs a server action, answers with a toast and keeps the page's data fresh (the action revalidates). */
 export function ActionForm({ action, children, className, resetOnSuccess = true }: Props) {
   const ref = useRef<HTMLFormElement>(null);
   const [pending, startTransition] = useTransition();
@@ -30,10 +30,10 @@ export function ActionForm({ action, children, className, resetOnSuccess = true 
         startTransition(async () => {
           const result = await action(data);
           if (result.ok) {
-            toast(result.message);
+            toast.success(result.message);
             if (resetOnSuccess) ref.current?.reset();
           } else {
-            toast("Não foi possível concluir", { description: result.error });
+            toast.error("Não foi possível concluir", { description: result.error });
           }
         });
       }}

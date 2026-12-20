@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { createReport } from "@/app/actions/admin";
 import { ActionForm } from "@/components/admin/action-form";
-import { PageHeader, Panel, labelClass, pillClass, tableClass, tdClass, thClass } from "@/components/admin/ui";
-import { GlassButton, GlassInput } from "@/components/glass";
+import { PageHeader, Panel, tableClass, tdClass, thClass } from "@/components/admin/ui";
+import { AnimatedBadge } from "@/components/motion/animated-badge";
+import { Button } from "@/components/motion/button/base";
+import { Input } from "@/components/motion/input";
 import { apiFetch } from "@/lib/api";
 import { requireRole } from "@/lib/guard";
 import type { ReportSummary } from "@/lib/types";
@@ -15,27 +17,17 @@ export default async function AdminReportsPage() {
   const reports = await apiFetch<ReportSummary[]>("/reports");
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <PageHeader title="Gerenciar relatórios" description="Cadastre relatórios, ative ou desative e controle quem pode vê-los." />
 
       <Panel title="Novo relatório">
         <ActionForm action={createReport} className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="new-report-name" className={labelClass}>
-              Nome
-            </label>
-            <GlassInput id="new-report-name" name="name" size="lg" required clearable={false} className="w-full" />
-          </div>
-          <div>
-            <label htmlFor="new-report-description" className={labelClass}>
-              Descrição (opcional)
-            </label>
-            <GlassInput id="new-report-description" name="description" size="lg" clearable={false} className="w-full" />
-          </div>
+          <Input label="Nome" name="name" required />
+          <Input label="Descrição (opcional)" name="description" />
           <div className="sm:col-span-2">
-            <GlassButton type="submit" size="lg" material="tinted" className="bg-amber text-black">
+            <Button type="submit" size="md">
               Criar relatório
-            </GlassButton>
+            </Button>
           </div>
         </ActionForm>
       </Panel>
@@ -47,7 +39,9 @@ export default async function AdminReportsPage() {
               <tr>
                 <th className={thClass}>Nome</th>
                 <th className={thClass}>Situação</th>
-                <th className={thClass} />
+                <th className={thClass}>
+                  <span className="sr-only">Ações</span>
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -55,15 +49,13 @@ export default async function AdminReportsPage() {
                 <tr key={report.id}>
                   <td className={tdClass}>
                     <p className="font-medium">{report.name}</p>
-                    {report.description && <p className="text-xs text-muted">{report.description}</p>}
+                    {report.description && <p className="text-xs text-muted-foreground">{report.description}</p>}
                   </td>
                   <td className={tdClass}>
-                    <span className={`${pillClass} ${report.isActive ? "border-amber/60 text-amber-soft" : "border-border text-muted"}`}>
-                      {report.isActive ? "Ativo" : "Desativado"}
-                    </span>
+                    <AnimatedBadge status={report.isActive ? "success" : "neutral"}>{report.isActive ? "Ativo" : "Desativado"}</AnimatedBadge>
                   </td>
                   <td className={`${tdClass} text-right`}>
-                    <Link href={`/admin/reports/${report.id}`} className="text-sm text-amber-soft hover:underline">
+                    <Link href={`/admin/reports/${report.id}`} className="text-sm font-medium text-primary hover:underline">
                       Gerenciar acesso
                     </Link>
                   </td>

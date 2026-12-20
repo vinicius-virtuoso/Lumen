@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import { addGroupMember, createGroup, deleteGroup, removeGroupMember, renameGroup } from "@/app/actions/admin";
 import { ActionForm } from "@/components/admin/action-form";
 import { ConfirmForm } from "@/components/admin/confirm-form";
-import { PageHeader, Panel, labelClass, mutedClass } from "@/components/admin/ui";
-import { GlassButton, GlassInput, GlassSelect } from "@/components/glass";
+import { PageHeader, Panel, mutedClass } from "@/components/admin/ui";
+import { Button } from "@/components/motion/button/base";
+import { Input } from "@/components/motion/input";
+import { FormSelect } from "@/components/ui/form-select";
 import { apiFetch } from "@/lib/api";
 import { requireRole } from "@/lib/guard";
 import type { AdminUser, Group } from "@/lib/types";
@@ -15,20 +17,15 @@ export default async function GroupsPage() {
   const [groups, users] = await Promise.all([apiFetch<Group[]>("/groups"), apiFetch<AdminUser[]>("/users")]);
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <PageHeader title="Grupos" description="Agrupe usuários e libere um relatório para o grupo inteiro. O acesso de cada pessoa soma o dos grupos e o individual." />
 
       <Panel title="Novo grupo">
         <ActionForm action={createGroup} className="flex flex-wrap items-end gap-3">
-          <div className="w-72">
-            <label htmlFor="new-group" className={labelClass}>
-              Nome
-            </label>
-            <GlassInput id="new-group" name="name" size="lg" required clearable={false} className="w-full" />
-          </div>
-          <GlassButton type="submit" size="lg" material="tinted" className="bg-amber text-black">
+          <Input label="Nome" name="name" required className="w-72" />
+          <Button type="submit" size="md">
             Criar grupo
-          </GlassButton>
+          </Button>
         </ActionForm>
       </Panel>
 
@@ -43,15 +40,10 @@ export default async function GroupsPage() {
             <div className="flex flex-wrap items-end justify-between gap-3">
               <ActionForm action={renameGroup} resetOnSuccess={false} className="flex items-end gap-3">
                 <input type="hidden" name="id" value={group.id} />
-                <div className="w-64">
-                  <label htmlFor={`rename-${group.id}`} className={labelClass}>
-                    Renomear
-                  </label>
-                  <GlassInput id={`rename-${group.id}`} name="name" size="lg" defaultValue={group.name} required clearable={false} className="w-full" />
-                </div>
-                <GlassButton type="submit" size="lg">
+                <Input label="Renomear" name="name" defaultValue={group.name} required className="w-64" />
+                <Button type="submit" variant="outline" size="md">
                   Salvar
-                </GlassButton>
+                </Button>
               </ActionForm>
               <ConfirmForm
                 action={deleteGroup}
@@ -63,22 +55,22 @@ export default async function GroupsPage() {
               />
             </div>
 
-            <h3 className="mt-6 mb-2 text-sm font-medium text-muted">Membros ({group.members.length})</h3>
+            <h3 className="mt-8 mb-2 text-sm font-medium text-muted-foreground">Membros ({group.members.length})</h3>
             {group.members.length === 0 ? (
               <p className={mutedClass}>Nenhum membro.</p>
             ) : (
               <ul className="divide-y divide-border/60">
                 {group.members.map((member) => (
-                  <li key={member.id} className="flex items-center justify-between gap-3 py-2">
+                  <li key={member.id} className="flex items-center justify-between gap-3 py-3">
                     <span>
-                      {member.name} <span className="text-sm text-muted">{member.email}</span>
+                      {member.name} <span className="text-sm text-muted-foreground">{member.email}</span>
                     </span>
                     <ActionForm action={removeGroupMember} resetOnSuccess={false}>
                       <input type="hidden" name="groupId" value={group.id} />
                       <input type="hidden" name="userId" value={member.id} />
-                      <GlassButton type="submit" size="md">
+                      <Button type="submit" variant="outline" size="sm">
                         Remover
-                      </GlassButton>
+                      </Button>
                     </ActionForm>
                   </li>
                 ))}
@@ -86,12 +78,12 @@ export default async function GroupsPage() {
             )}
 
             {candidates.length > 0 && (
-              <ActionForm action={addGroupMember} className="mt-4 flex flex-wrap items-end gap-3">
+              <ActionForm action={addGroupMember} className="mt-5 flex flex-wrap items-end gap-3 border-t border-border pt-5">
                 <input type="hidden" name="groupId" value={group.id} />
-                <GlassSelect label="Adicionar membro" name="userId" placeholder="Escolha um usuário" options={candidates} className="w-72" />
-                <GlassButton type="submit" size="lg">
+                <FormSelect label="Adicionar membro" name="userId" placeholder="Escolha um usuário" options={candidates} className="w-72" />
+                <Button type="submit" variant="outline" size="md">
                   Adicionar
-                </GlassButton>
+                </Button>
               </ActionForm>
             )}
           </Panel>

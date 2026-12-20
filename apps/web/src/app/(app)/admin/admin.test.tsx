@@ -2,9 +2,7 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { glassMock } from "@/test/glass-mock";
 
-vi.mock("@/components/glass", () => glassMock);
 
 const apiFetch = vi.fn();
 vi.mock("@/lib/api", async () => {
@@ -122,11 +120,13 @@ describe("report permissions panel", () => {
   it("offers to grant only the groups and users that do not have access yet, and never admins or managers", async () => {
     await open();
 
-    const groupSelect = within(screen.getByRole("region", { name: /grupos com acesso/i })).getByRole("combobox");
-    const choices = (select: HTMLElement) => within(select).getAllByRole("option").slice(1).map((option) => option.textContent); // the first option is the placeholder
-    expect(choices(groupSelect)).toEqual(["Financeiro"]);
-    const userSelect = within(screen.getByRole("region", { name: /usuários com acesso individual/i })).getByRole("combobox");
-    expect(choices(userSelect)).toEqual(["Bruno Lima"]);
+    const choices = async (regionName: RegExp) => {
+      const panel = screen.getByRole("region", { name: regionName });
+      await userEvent.click(within(panel).getByRole("button", { name: /escolha/i }));
+      return within(panel).getAllByRole("option").map((option) => option.textContent);
+    };
+    expect(await choices(/grupos com acesso/i)).toEqual(["Financeiro"]);
+    expect(await choices(/usuários com acesso individual/i)).toEqual(["Bruno Lima"]);
   });
 
   it("revokes a group with the report, target type and id in the form", async () => {
@@ -143,7 +143,8 @@ describe("report permissions panel", () => {
     await open();
 
     const panel = screen.getByRole("region", { name: /grupos com acesso/i });
-    await userEvent.selectOptions(within(panel).getByRole("combobox"), "g2");
+    await userEvent.click(within(panel).getByRole("button", { name: /escolha/i }));
+    await userEvent.click(within(panel).getByRole("option", { name: "Financeiro" }));
     await userEvent.click(within(panel).getByRole("button", { name: /liberar/i }));
 
     const data = actions.grantPermission.mock.calls[0][0] as FormData;

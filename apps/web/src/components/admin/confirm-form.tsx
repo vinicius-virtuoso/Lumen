@@ -1,15 +1,13 @@
 "use client";
 
 import type { ActionResult } from "@/app/actions/admin";
+import { Button } from "@/components/motion/button/base";
 import {
-  GlassDialog,
-  GlassDialogClose,
-  GlassDialogContent,
-  GlassDialogDescription,
-  GlassDialogFooter,
-  GlassDialogTitle,
-  GlassDialogTrigger,
-} from "@/components/glass";
+  CenterMorphModal,
+  CenterMorphModalClose,
+  CenterMorphModalContent,
+  CenterMorphModalTrigger,
+} from "@/components/motion/center-morph-modal";
 import { ActionForm } from "./action-form";
 
 type Props = {
@@ -22,28 +20,36 @@ type Props = {
   confirm: string;
 };
 
-/** A destructive action behind a glass dialog: nothing is sent until the visitor confirms. */
+/** A destructive action behind a dialog: nothing is sent until the visitor confirms. */
 export function ConfirmForm({ action, fields, trigger, title, description, confirm }: Props) {
   return (
-    <GlassDialog>
-      <GlassDialogTrigger material="tinted" size="md" className="bg-surface-raised text-ember">
-        {trigger}
-      </GlassDialogTrigger>
-      <GlassDialogContent>
-        <GlassDialogTitle>{title}</GlassDialogTitle>
-        <GlassDialogDescription>{description}</GlassDialogDescription>
-        <ActionForm action={action} resetOnSuccess={false}>
+    <CenterMorphModal labels={{ close: "Fechar", dismiss: "Fechar janela" }}>
+      <CenterMorphModalTrigger>
+        <Button type="button" variant="outline" size="sm" className="text-destructive">
+          {trigger}
+        </Button>
+      </CenterMorphModalTrigger>
+      <CenterMorphModalContent ariaLabel={title} className="w-[min(92vw,26rem)] p-6">
+        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+        <p className="mt-2 text-sm text-muted-foreground">{description}</p>
+        <ActionForm action={action} resetOnSuccess={false} className="mt-6">
           {Object.entries(fields).map(([name, value]) => (
             <input key={name} type="hidden" name={name} value={value} />
           ))}
-          <GlassDialogFooter>
-            <GlassDialogClose type="button">Cancelar</GlassDialogClose>
-            <GlassDialogClose type="submit" variant="destructive">
-              {confirm}
-            </GlassDialogClose>
-          </GlassDialogFooter>
+          <div className="flex justify-end gap-3">
+            <CenterMorphModalClose>
+              <Button type="button" variant="outline" size="md">
+                Cancelar
+              </Button>
+            </CenterMorphModalClose>
+            <CenterMorphModalClose>
+              <Button type="submit" variant="destructive" size="md">
+                {confirm}
+              </Button>
+            </CenterMorphModalClose>
+          </div>
         </ActionForm>
-      </GlassDialogContent>
-    </GlassDialog>
+      </CenterMorphModalContent>
+    </CenterMorphModal>
   );
 }

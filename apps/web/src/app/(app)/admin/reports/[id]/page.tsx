@@ -1,9 +1,12 @@
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { grantPermission, revokePermission, setReportActive, updateReport } from "@/app/actions/admin";
 import { ActionForm } from "@/components/admin/action-form";
-import { PageHeader, Panel, labelClass, mutedClass } from "@/components/admin/ui";
-import { GlassButton, GlassInput, GlassSelect } from "@/components/glass";
+import { PageHeader, Panel, mutedClass } from "@/components/admin/ui";
+import { Button } from "@/components/motion/button/base";
+import { Input } from "@/components/motion/input";
+import { FormSelect } from "@/components/ui/form-select";
 import { ApiError, apiFetch } from "@/lib/api";
 import { requireRole } from "@/lib/guard";
 import type { AdminUser, Group, ReportPermissions, ReportSummary } from "@/lib/types";
@@ -25,30 +28,30 @@ function Grants({ reportId, targetType, granted, options, label, empty }: {
       ) : (
         <ul className="divide-y divide-border/60">
           {granted.map((item) => (
-            <li key={item.id} className="flex items-center justify-between gap-3 py-2">
+            <li key={item.id} className="flex items-center justify-between gap-3 py-3">
               <span>
-                {item.name} {item.detail && <span className="text-sm text-muted">{item.detail}</span>}
+                {item.name} {item.detail && <span className="text-sm text-muted-foreground">{item.detail}</span>}
               </span>
               <ActionForm action={revokePermission} resetOnSuccess={false}>
                 <input type="hidden" name="reportId" value={reportId} />
                 <input type="hidden" name="targetType" value={targetType} />
                 <input type="hidden" name="targetId" value={item.id} />
-                <GlassButton type="submit" size="md">
+                <Button type="submit" variant="outline" size="sm">
                   Remover
-                </GlassButton>
+                </Button>
               </ActionForm>
             </li>
           ))}
         </ul>
       )}
       {options.length > 0 && (
-        <ActionForm action={grantPermission} className="mt-4 flex flex-wrap items-end gap-3">
+        <ActionForm action={grantPermission} className="mt-5 flex flex-wrap items-end gap-3 border-t border-border pt-5">
           <input type="hidden" name="reportId" value={reportId} />
           <input type="hidden" name="targetType" value={targetType} />
-          <GlassSelect label={label} name="targetId" placeholder="Escolha" options={options} className="w-72" />
-          <GlassButton type="submit" size="lg" material="tinted" className="bg-amber text-black">
+          <FormSelect label={label} name="targetId" options={options} className="w-72" />
+          <Button type="submit" size="md">
             Liberar
-          </GlassButton>
+          </Button>
         </ActionForm>
       )}
     </>
@@ -79,42 +82,35 @@ export default async function ReportAccessPage({ params }: { params: Promise<{ i
   const groupOptions = groups.filter((group) => !grantedGroups.has(group.id)).map((group) => ({ value: group.id, label: group.name }));
 
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <Link href="/admin/reports" className="text-sm text-muted hover:text-foreground">
-        ← Gerenciar relatórios
-      </Link>
-      <PageHeader
-        title={report.name}
-        description="Gestores e administradores veem todos os relatórios. Um usuário vê o relatório se ele ou algum grupo dele tiver acesso (a soma dos dois)."
-      />
+    <div className="flex flex-col gap-8">
+      <div>
+        <Link href="/admin/reports" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground">
+          <ArrowLeft aria-hidden className="size-4" />
+          Gerenciar relatórios
+        </Link>
+        <PageHeader
+          title={report.name}
+          description="Gestores e administradores veem todos os relatórios. Um usuário vê o relatório se ele ou algum grupo dele tiver acesso (a soma dos dois)."
+        />
+      </div>
 
       <Panel title="Dados do relatório">
         <ActionForm action={updateReport} resetOnSuccess={false} className="grid gap-4 sm:grid-cols-2">
           <input type="hidden" name="id" value={report.id} />
-          <div>
-            <label htmlFor="report-name" className={labelClass}>
-              Nome
-            </label>
-            <GlassInput id="report-name" name="name" size="lg" defaultValue={report.name} required clearable={false} className="w-full" />
-          </div>
-          <div>
-            <label htmlFor="report-description" className={labelClass}>
-              Descrição
-            </label>
-            <GlassInput id="report-description" name="description" size="lg" defaultValue={report.description ?? ""} clearable={false} className="w-full" />
-          </div>
+          <Input label="Nome" name="name" defaultValue={report.name} required />
+          <Input label="Descrição" name="description" defaultValue={report.description ?? ""} />
           <div className="sm:col-span-2">
-            <GlassButton type="submit" size="lg">
+            <Button type="submit" size="md">
               Salvar dados
-            </GlassButton>
+            </Button>
           </div>
         </ActionForm>
-        <ActionForm action={setReportActive} resetOnSuccess={false} className="mt-6 flex items-center gap-4 border-t border-border pt-6">
+        <ActionForm action={setReportActive} resetOnSuccess={false} className="mt-6 flex flex-wrap items-center gap-4 border-t border-border pt-6">
           <input type="hidden" name="id" value={report.id} />
           <input type="hidden" name="isActive" value={String(!report.isActive)} />
-          <GlassButton type="submit" size="lg">
+          <Button type="submit" variant="outline" size="md">
             {report.isActive ? "Desativar relatório" : "Ativar relatório"}
-          </GlassButton>
+          </Button>
           <p className={mutedClass}>{report.isActive ? "Ativo: aparece para quem tem acesso." : "Desativado: ninguém vê, nem quem tem acesso."}</p>
         </ActionForm>
       </Panel>

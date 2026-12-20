@@ -1,22 +1,14 @@
 "use client";
 
-import { HugeiconsIcon } from "@hugeicons/react";
-import { Logout01Icon } from "@hugeicons/core-free-icons";
-import { GlassButton } from "@/components/liquid-glass";
+import { LogOut } from "lucide-react";
 import { signOut } from "@/app/actions/auth";
+import { Button } from "@/components/motion/button/base";
 
-/** Glass is for controls: this is the one glass element of the sidebar, tinted because the panel behind it is flat. */
 export function SignOutButton() {
   return (
-    <GlassButton
-      material="tinted"
-      size="md"
-      className="w-full bg-surface-raised text-foreground"
-      icon={<HugeiconsIcon icon={Logout01Icon} />}
-      iconPosition="start"
-      onClick={() => signOut()}
-    >
+    <Button variant="ghost" size="sm" className="flex-1 justify-center" onClick={() => signOut()}>
+      <LogOut aria-hidden className="size-4" />
       Sair
-    </GlassButton>
+    </Button>
   );
 }

@@ -1,51 +1,129 @@
 @import "tailwindcss";
 
-/* Dark with amber. Cards, tables and the sidebar are solid; only controls are glass. */
+@custom-variant dark (&:is(.dark *));
+
+/* Light by default, dark when <html> has the "dark" class (next-themes). Token names are the ones the beUI components use. */
 :root {
+  color-scheme: light;
+  --background: oklch(0.982 0.003 255);
+  --foreground: oklch(0.21 0.02 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.21 0.02 265);
+  --muted: oklch(0.962 0.005 260);
+  --muted-foreground: oklch(0.5 0.02 262);
+  --border: oklch(0.922 0.007 260);
+  --border-strong: oklch(0.15 0 0 / 0.14);
+  --primary: oklch(0.52 0.21 276);
+  --primary-foreground: oklch(0.99 0 0);
+  --destructive: oklch(0.57 0.22 27);
+  --success: oklch(0.6 0.15 158);
+  --warning: oklch(0.7 0.16 70);
+  --neon: oklch(80% 0.22 145);
+  --chart-1: oklch(0.55 0.2 276);
+  --chart-2: oklch(0.68 0.13 190);
+  --chart-3: oklch(0.75 0.16 75);
+  --chart-4: oklch(0.65 0.2 12);
+  --chart-5: oklch(0.65 0.14 235);
+  --glass-bg: oklch(99% 0 0 / 0.55);
+  --glass-border: oklch(15% 0 0 / 0.08);
+  --glass-strong-bg: rgb(255 255 255 / 0.7);
+  --glass-thin-bg: rgb(255 255 255 / 0.45);
+}
+
+.dark {
   color-scheme: dark;
-  --background: #0b0a09;
-  --surface: #151311;
-  --surface-raised: #1c1916;
-  --border: #2a2521;
-  --foreground: #f5f1ea;
-  --muted: #a39b8f;
-  --amber: #f59e0b;
-  --amber-soft: #fbbf24;
-  --ember: #dc2626;
+  --background: oklch(0.16 0.012 265);
+  --foreground: oklch(0.97 0.003 265);
+  --card: oklch(0.205 0.014 265);
+  --card-foreground: oklch(0.97 0.003 265);
+  --muted: oklch(0.26 0.015 265);
+  --muted-foreground: oklch(0.72 0.02 265);
+  --border: oklch(0.3 0.016 265);
+  --border-strong: rgb(255 255 255 / 0.12);
+  --primary: oklch(0.7 0.16 276);
+  --primary-foreground: oklch(0.15 0.03 276);
+  --destructive: oklch(0.68 0.19 25);
+  --success: oklch(0.72 0.16 158);
+  --warning: oklch(0.8 0.15 75);
+  --neon: oklch(80% 0.22 145);
+  --chart-1: oklch(0.72 0.15 276);
+  --chart-2: oklch(0.78 0.12 190);
+  --chart-3: oklch(0.82 0.14 80);
+  --chart-4: oklch(0.72 0.17 12);
+  --chart-5: oklch(0.75 0.12 235);
+  --glass-bg: rgb(28 28 28 / 0.55);
+  --glass-border: rgb(255 255 255 / 0.08);
+  --glass-strong-bg: rgb(28 28 28 / 0.6);
+  --glass-thin-bg: rgb(21 21 21 / 0.45);
 }
 
 @theme inline {
   --color-background: var(--background);
-  --color-surface: var(--surface);
-  --color-surface-raised: var(--surface-raised);
-  --color-border: var(--border);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
   --color-muted: var(--muted);
-  --color-amber: var(--amber);
-  --color-amber-soft: var(--amber-soft);
-  --color-ember: var(--ember);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-destructive: var(--destructive);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-neon: var(--neon);
+  --color-surface: var(--card);
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --animate-marquee: marquee 30s linear infinite;
+  --animate-marquee-vertical: marquee-vertical 30s linear infinite;
+  --animate-shimmer: shimmer 2.5s linear infinite;
+  --color-glass-thin-bg: var(--glass-thin-bg);
+  --color-glass-strong-bg: var(--glass-strong-bg);
+  --color-glass-border: var(--glass-border);
+  --color-glass-bg: var(--glass-bg);
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(calc(-100% - var(--gap, 1rem)));
+    }
+  }
+  @keyframes marquee-vertical {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(calc(-100% - var(--gap, 1rem)));
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
 }
 
 html {
   background: var(--background);
 }
 
-/* The glow sits behind everything and never takes pointer events, so the glass has colour to bend. */
 body {
   min-height: 100vh;
   color: var(--foreground);
   font-family: var(--font-sans);
-  background:
-    radial-gradient(60rem 40rem at 85% -10%, rgb(245 158 11 / 0.16), transparent 60%),
-    radial-gradient(50rem 36rem at -10% 110%, rgb(220 38 38 / 0.14), transparent 60%),
-    var(--background);
-  background-attachment: fixed;
+  background: var(--background);
 }
 
 :focus-visible {
-  outline: 2px solid var(--amber-soft);
+  outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
@@ -53,5 +131,45 @@ body {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+}
+
+@utility scrollbar-hide {
+  &::-webkit-scrollbar {
+    display: none;
+  }
+  scrollbar-width: none;
+}
+
+@utility mask-radial-fade {
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
+}
+
+@utility mask-b-fade {
+  mask-image: linear-gradient(to bottom, black 60%, transparent);
+}
+
+@utility glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.06) inset, 0 24px 60px -24px rgb(0 0 0 / 0.45);
+}
+
+@utility glass-strong {
+  background: var(--glass-strong-bg);
+  backdrop-filter: blur(16px);
+}
+
+@utility glass-thin {
+  background: var(--glass-thin-bg);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-border);
+}
+
+@utility press {
+  transition: transform 120ms var(--ease-out);
+  &:active {
+    transform: scale(0.97);
   }
 }
