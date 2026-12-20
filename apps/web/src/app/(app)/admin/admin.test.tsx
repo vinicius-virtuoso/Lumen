@@ -12,6 +12,7 @@ vi.mock("@/lib/api", async () => {
 const getSession = vi.fn();
 vi.mock("@/lib/session", () => ({ getSession: () => getSession() }));
 vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn() }),
   redirect: (path: string) => {
     throw new Error(`NEXT_REDIRECT:${path}`);
   },
@@ -38,7 +39,6 @@ const actions = vi.hoisted(() => {
 vi.mock("@/app/actions/admin", () => actions);
 
 import AuditPage from "./audit/page";
-import RefreshPage from "./refresh/page";
 import ReportAdminPage from "./reports/[id]/page";
 import UsersPage from "./users/page";
 
@@ -190,54 +190,6 @@ describe("report permissions panel", () => {
   });
 });
 
-describe("refresh page", () => {
-  beforeEach(() => {
-    getSession.mockResolvedValue(session("MANAGER"));
-    api({
-      "/reports": [
-        { id: R, name: "Pipeline de vendas", description: null, isActive: true },
-        { id: "r2", name: "Fluxo de caixa", description: null, isActive: true },
-      ],
-      [`/reports/${R}/refresh`]: {
-        schedule: { reportId: R, frequency: "daily", hour: 6, nextRunAt: "2026-12-20T06:00:00.000Z" },
-        runs: [
-          { id: "run1", startedAt: "2026-12-19T06:00:00.000Z", status: "succeeded", simulated: true, trigger: "scheduled", message: null },
-          { id: "run2", startedAt: "2026-12-18T10:00:00.000Z", status: "failed", simulated: false, trigger: "manual", message: "dataset is busy" },
-        ],
-      },
-      "/reports/r2/refresh": { schedule: null, runs: [] },
-    });
-  });
-
-  it("shows each report's schedule in UTC, its run history and a 'simulado' label on simulated runs", async () => {
-    render(await RefreshPage());
-
-    const card = screen.getByRole("region", { name: "Pipeline de vendas" });
-    expect(within(card).getByText(/diária às 06:00 utc/i)).toBeInTheDocument();
-    const runs = within(card).getAllByRole("listitem");
-    expect(runs).toHaveLength(2);
-    expect(within(runs[0]).getByText(/simulado/i)).toBeInTheDocument();
-    expect(within(runs[0]).getByText(/agendada/i)).toBeInTheDocument();
-    expect(within(runs[1]).queryByText(/simulado/i)).not.toBeInTheDocument();
-    expect(within(runs[1]).getByText(/dataset is busy/)).toBeInTheDocument();
-  });
-
-  it("says when a report has no schedule or runs yet, and still offers to run it now", async () => {
-    render(await RefreshPage());
-
-    const card = screen.getByRole("region", { name: "Fluxo de caixa" });
-    expect(within(card).getByText(/sem agendamento/i)).toBeInTheDocument();
-    expect(within(card).getByText(/nenhuma atualização ainda/i)).toBeInTheDocument();
-    expect(within(card).getByRole("button", { name: /atualizar agora/i })).toBeInTheDocument();
-  });
-
-  it("is closed to USER", async () => {
-    getSession.mockResolvedValue(session("USER"));
-
-    await expect(RefreshPage()).rejects.toThrow("NEXT_REDIRECT:/reports");
-  });
-});
-
 describe("audit page", () => {
   const entry = (id: string, action: string, createdAt: string, actorName: string | null) => ({
     id, actorId: "a", actorName, action, targetType: "report", targetId: "r", metadata: null, createdAt,
@@ -276,5 +228,29 @@ describe("audit page", () => {
     getSession.mockResolvedValue(session("USER"));
 
     await expect(AuditPage()).rejects.toThrow("NEXT_REDIRECT:/reports");
+  });
+});
+
+import AdminReportsPage from "./reports/page";
+
+describe("report management page", () => {
+  it("shows who sees each report and its schedule, and keeps refresh and access in the row menu", async () => {
+    getSession.mockResolvedValue(session("MANAGER"));
+    api({
+      "/reports": [{ id: R, name: "Pipeline de vendas", description: null, isActive: true }],
+      "/groups": [{ id: "g1", name: "Comercial", members: [] }],
+      "/users": [],
+      [`/reports/${R}/permissions`]: { groups: [{ id: "g1", name: "Comercial" }], users: [] },
+      [`/reports/${R}/refresh`]: { schedule: { reportId: R, frequency: "daily", hour: 6, nextRunAt: "2026-12-21T06:00:00.000Z" }, runs: [] },
+    });
+
+    render(await AdminReportsPage());
+
+    expect(screen.getByText("Comercial")).toBeInTheDocument();
+    expect(screen.getByText(/Diária às 06:00 UTC \(03:00 em Brasília\)/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: /ações de pipeline de vendas/i }));
+    expect(screen.getByRole("menuitem", { name: "Atualizar agora" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("menuitem", { name: "Agendamento" }));
+    expect(await screen.findByRole("dialog", { name: /agendamento: pipeline de vendas/i })).toBeInTheDocument();
   });
 });

@@ -2,13 +2,18 @@
 
 import { Plus, Search } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createReport, grantPermission, revokePermission, setReportActive } from "@/app/actions/admin";
+import { createReport, grantPermission, revokePermission, runRefresh, setReportActive } from "@/app/actions/admin";
 import { Button } from "@/components/motion/button/base";
 import { CenterMorphModal, CenterMorphModalClose, CenterMorphModalContent, CenterMorphModalTrigger } from "@/components/motion/center-morph-modal";
 import { Input } from "@/components/motion/input";
 import { cn } from "@/lib/utils";
+import type { RefreshRun, RefreshSchedule } from "@/lib/types";
 import { ActionForm } from "./action-form";
+import { ActionsMenu } from "./actions-menu";
+import { BulkBar, RowCheck, runBulk } from "./bulk";
+import { AccessDialog, ScheduleDialog } from "./report-dialogs";
 import { mutedClass, pillClass, tableClass, tdClass, thClass } from "./ui";
 
 export type ReportRow = {
@@ -17,12 +22,17 @@ export type ReportRow = {
   description: string | null;
   isActive: boolean;
   groups: Array<{ id: string; name: string }>;
-  people: number;
-  /** Already worded for people, e.g. "Diária às 06:00 UTC"; null when nothing is scheduled. */
-  schedule: string | null;
+  /** Individual grants. */
+  users: Array<{ id: string; name: string; detail: string }>;
+  schedule: RefreshSchedule | null;
+  /** The schedule already worded for people, e.g. "Diária às 06:00 UTC"; null when nothing is scheduled. */
+  scheduleText: string | null;
+  runs: RefreshRun[];
 };
 
-type Props = { rows: ReportRow[]; groups: Array<{ id: string; name: string }> };
+type Named = { id: string; name: string };
+type Props = { rows: ReportRow[]; groups: Named[]; allUsers: Named[] };
+type Dialogs = { id: string; kind: "schedule" | "access" } | null;
 type View = "list" | "matrix";
 type Filter = "all" | "active" | "inactive";
 
@@ -100,12 +110,19 @@ function NewReport() {
   );
 }
 
-function List({ rows }: { rows: ReportRow[] }) {
+type Selection = { selected: Set<string>; toggle: (id: string, on: boolean) => void; toggleAll: (on: boolean) => void };
+
+function List({ rows, selection, onDialog }: { rows: ReportRow[]; selection: Selection; onDialog: (dialog: Dialogs) => void }) {
+  const router = useRouter();
+  const allChecked = rows.length > 0 && rows.every((row) => selection.selected.has(row.id));
   return (
     <div className="overflow-x-auto">
       <table className={tableClass}>
         <thead>
           <tr>
+            <th className={cn(thClass, "w-10")}>
+              <RowCheck label="Selecionar todos" checked={allChecked} onChange={selection.toggleAll} />
+            </th>
             <th className={thClass}>Relatório</th>
             <th className={thClass}>Quem vê</th>
             <th className={cn(thClass, "hidden sm:table-cell")}>Atualização</th>
@@ -117,13 +134,16 @@ function List({ rows }: { rows: ReportRow[] }) {
         </thead>
         <tbody>
           {rows.map((row) => (
-            <tr key={row.id} className={row.isActive ? undefined : "opacity-70"}>
+            <tr key={row.id} className={cn(row.isActive ? undefined : "opacity-70", selection.selected.has(row.id) && "bg-primary/5")}>
+              <td className={tdClass}>
+                <RowCheck label={`Selecionar ${row.name}`} checked={selection.selected.has(row.id)} onChange={(on) => selection.toggle(row.id, on)} />
+              </td>
               <td className={tdClass}>
                 <p className="font-medium">{row.name}</p>
                 {row.description && <p className="text-xs text-muted-foreground">{row.description}</p>}
               </td>
               <td className={tdClass}>
-                {row.groups.length === 0 && row.people === 0 ? (
+                {row.groups.length === 0 && row.users.length === 0 ? (
                   <span className={mutedClass}>Ninguém ainda</span>
                 ) : (
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -133,18 +153,24 @@ function List({ rows }: { rows: ReportRow[] }) {
                       </span>
                     ))}
                     {row.groups.length > 2 && <span className={pillClass}>+{row.groups.length - 2}</span>}
-                    {row.people > 0 && <span className="text-xs text-muted-foreground">{row.people === 1 ? "1 pessoa" : `${row.people} pessoas`}</span>}
+                    {row.users.length > 0 && <span className="text-xs text-muted-foreground">{row.users.length === 1 ? "1 pessoa" : `${row.users.length} pessoas`}</span>}
                   </div>
                 )}
               </td>
-              <td className={cn(tdClass, "hidden text-muted-foreground sm:table-cell")}>{row.schedule ?? "—"}</td>
+              <td className={cn(tdClass, "hidden text-muted-foreground sm:table-cell")}>{row.scheduleText ?? "—"}</td>
               <td className={tdClass}>
                 <ActiveSwitch row={row} />
               </td>
               <td className={cn(tdClass, "text-right")}>
-                <Link href={`/admin/reports/${row.id}`} className="text-sm font-medium text-primary hover:underline">
-                  Gerenciar
-                </Link>
+                <ActionsMenu
+                  label={`Ações de ${row.name}`}
+                  items={[
+                    { label: "Atualizar agora", onSelect: () => void runBulk(runRefresh, [{ reportId: row.id }], "Atualização simulada concluída") },
+                    { label: "Agendamento", onSelect: () => onDialog({ id: row.id, kind: "schedule" }) },
+                    { label: "Gerenciar acesso", onSelect: () => onDialog({ id: row.id, kind: "access" }) },
+                    { label: "Editar dados", onSelect: () => router.push(`/admin/reports/${row.id}`) },
+                  ]}
+                />
               </td>
             </tr>
           ))}
@@ -199,7 +225,7 @@ function Matrix({ rows, groups }: { rows: ReportRow[]; groups: Props["groups"] }
               })}
               <td className={cn(tdClass, "text-center text-muted-foreground")}>
                 <Link href={`/admin/reports/${row.id}`} className="hover:text-foreground hover:underline">
-                  {row.people}
+                  {row.users.length}
                 </Link>
               </td>
             </tr>
@@ -211,16 +237,27 @@ function Matrix({ rows, groups }: { rows: ReportRow[]; groups: Props["groups"] }
   );
 }
 
-export function ReportsManager({ rows, groups }: Props) {
+export function ReportsManager({ rows, groups, allUsers }: Props) {
   const [view, setView] = useState<View>("list");
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
+  const [dialog, setDialog] = useState<Dialogs>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const shown = rows.filter((row) => {
     if (filter === "active" && !row.isActive) return false;
     if (filter === "inactive" && row.isActive) return false;
     return row.name.toLowerCase().includes(query.trim().toLowerCase());
   });
+  // A selection can only hold rows that still exist (a filter or a deletion may have removed some).
+  const chosen = shown.filter((row) => selected.has(row.id));
+  const ids = chosen.map((row) => ({ reportId: row.id }));
+  const selection: Selection = {
+    selected,
+    toggle: (id, on) => setSelected((prev) => new Set(on ? [...prev, id] : [...prev].filter((value) => value !== id))),
+    toggleAll: (on) => setSelected(on ? new Set(shown.map((row) => row.id)) : new Set()),
+  };
+  const current = rows.find((row) => row.id === dialog?.id);
 
   return (
     <div className="flex flex-col gap-6">
@@ -237,9 +274,37 @@ export function ReportsManager({ rows, groups }: Props) {
         <NewReport />
       </div>
 
+      {view === "list" && (
+        <BulkBar
+          count={chosen.length}
+          onClear={() => setSelected(new Set())}
+          actions={[
+            { label: "Atualizar dados", run: () => runBulk(runRefresh, ids, "Atualizações simuladas concluídas") },
+            { label: "Ativar", run: () => runBulk(setReportActive, chosen.map((row) => ({ id: row.id, isActive: "true" })), "Relatórios ativados") },
+            { label: "Desativar", run: () => runBulk(setReportActive, chosen.map((row) => ({ id: row.id, isActive: "false" })), "Relatórios desativados") },
+          ]}
+        />
+      )}
+
       <section aria-label={view === "list" ? "Relatórios cadastrados" : "Matriz de acesso"} className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
-        {shown.length === 0 ? <p className={mutedClass}>Nenhum relatório encontrado.</p> : view === "list" ? <List rows={shown} /> : <Matrix rows={shown} groups={groups} />}
+        {shown.length === 0 ? <p className={mutedClass}>Nenhum relatório encontrado.</p> : view === "list" ? <List rows={shown} selection={selection} onDialog={setDialog} /> : <Matrix rows={shown} groups={groups} />}
       </section>
+
+      {current && (
+        <>
+          <ScheduleDialog open={dialog?.kind === "schedule"} onOpenChange={(open) => !open && setDialog(null)} reportId={current.id} name={current.name} schedule={current.schedule} scheduleText={current.scheduleText} runs={current.runs} />
+          <AccessDialog
+            open={dialog?.kind === "access"}
+            onOpenChange={(open) => !open && setDialog(null)}
+            reportId={current.id}
+            name={current.name}
+            groups={current.groups}
+            people={current.users.map((user) => ({ id: user.id, name: user.name, detail: user.detail }))}
+            allGroups={groups}
+            allUsers={allUsers}
+          />
+        </>
+      )}
     </div>
   );
 }

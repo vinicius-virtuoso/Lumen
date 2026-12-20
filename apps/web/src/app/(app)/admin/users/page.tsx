@@ -36,8 +36,8 @@ export default async function UsersPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <PageHeader title="Usuários" description="Só administradores gerenciam contas. O último administrador não pode ser removido nem rebaixado." />
-      <UsersManager users={rows} allGroups={groups.map((group) => ({ id: group.id, name: group.name }))} roleOptions={ROLE_OPTIONS} totalReports={reports.length} />
+      <PageHeader title="Usuários" description="Só administradores gerenciam contas e grupos. O último administrador não pode ser removido nem rebaixado." />
+      <UsersManager users={rows} allGroups={groups.map((group) => ({ id: group.id, name: group.name, members: group.members.length }))} roleOptions={ROLE_OPTIONS} totalReports={reports.length} />
     </div>
   );
 }

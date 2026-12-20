@@ -98,25 +98,25 @@ export async function revokePermission(data: FormData): Promise<ActionResult> {
 export async function createGroup(data: FormData): Promise<ActionResult> {
   const parsed = createGroupSchema.safeParse({ name: text(data, "name") });
   if (!parsed.success) return fail("Informe o nome do grupo.");
-  return change("/groups", json("POST", parsed.data), "Grupo criado.", ["/admin/groups"]);
+  return change("/groups", json("POST", parsed.data), "Grupo criado.", ["/admin/users"]);
 }
 
 export async function renameGroup(data: FormData): Promise<ActionResult> {
   const parsed = createGroupSchema.safeParse({ name: text(data, "name") });
   if (!parsed.success) return fail("Informe o nome do grupo.");
-  return change(`/groups/${text(data, "id")}`, json("PATCH", parsed.data), "Grupo renomeado.", ["/admin/groups"]);
+  return change(`/groups/${text(data, "id")}`, json("PATCH", parsed.data), "Grupo renomeado.", ["/admin/users", "/admin/reports"]);
 }
 
 export async function deleteGroup(data: FormData): Promise<ActionResult> {
-  return change(`/groups/${text(data, "id")}`, { method: "DELETE" }, "Grupo excluído.", ["/admin/groups", "/admin/users", "/admin/reports"]);
+  return change(`/groups/${text(data, "id")}`, { method: "DELETE" }, "Grupo excluído.", ["/admin/users", "/admin/reports"]);
 }
 
 export async function addGroupMember(data: FormData): Promise<ActionResult> {
-  return change(`/groups/${text(data, "groupId")}/members/${text(data, "userId")}`, { method: "PUT" }, "Membro adicionado.", ["/admin/groups", "/admin/users"]);
+  return change(`/groups/${text(data, "groupId")}/members/${text(data, "userId")}`, { method: "PUT" }, "Membro adicionado.", ["/admin/users", "/admin/reports"]);
 }
 
 export async function removeGroupMember(data: FormData): Promise<ActionResult> {
-  return change(`/groups/${text(data, "groupId")}/members/${text(data, "userId")}`, { method: "DELETE" }, "Membro removido.", ["/admin/groups", "/admin/users"]);
+  return change(`/groups/${text(data, "groupId")}/members/${text(data, "userId")}`, { method: "DELETE" }, "Membro removido.", ["/admin/users", "/admin/reports"]);
 }
 
 // ---- users ---------------------------------------------------------------------------------------------------
@@ -139,7 +139,7 @@ export async function updateUserRole(data: FormData): Promise<ActionResult> {
 }
 
 export async function deleteUser(data: FormData): Promise<ActionResult> {
-  return change(`/users/${text(data, "id")}`, { method: "DELETE" }, "Usuário excluído.", ["/admin/users", "/admin/groups", "/admin/reports"]);
+  return change(`/users/${text(data, "id")}`, { method: "DELETE" }, "Usuário excluído.", ["/admin/users", "/admin/reports"]);
 }
 
 // ---- refresh -------------------------------------------------------------------------------------------------
@@ -148,17 +148,17 @@ export async function saveSchedule(data: FormData): Promise<ActionResult> {
   const reportId = text(data, "reportId");
   const parsed = scheduleSchema.safeParse({ frequency: text(data, "frequency"), hour: Number(text(data, "hour")) });
   if (!parsed.success) return fail("Escolha a frequência e uma hora de 0 a 23 (UTC).");
-  return change(`/reports/${reportId}/refresh/schedule`, json("PUT", parsed.data), "Agendamento salvo.", ["/admin/refresh"]);
+  return change(`/reports/${reportId}/refresh/schedule`, json("PUT", parsed.data), "Agendamento salvo.", ["/admin/reports"]);
 }
 
 export async function clearSchedule(data: FormData): Promise<ActionResult> {
-  return change(`/reports/${text(data, "reportId")}/refresh/schedule`, { method: "DELETE" }, "Agendamento removido.", ["/admin/refresh"]);
+  return change(`/reports/${text(data, "reportId")}/refresh/schedule`, { method: "DELETE" }, "Agendamento removido.", ["/admin/reports"]);
 }
 
 export async function runRefresh(data: FormData): Promise<ActionResult> {
   const sent = await send<{ status: "succeeded" | "failed"; simulated: boolean; message?: string | null }>(`/reports/${text(data, "reportId")}/refresh/run`, { method: "POST" });
   if (!sent.ok) return sent;
-  revalidatePath("/admin/refresh");
+  revalidatePath("/admin/reports");
   revalidatePath("/reports");
   const run = sent.data;
   if (run.status === "failed") return fail(`A atualização falhou: ${run.message ?? "sem detalhes"}`);

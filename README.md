@@ -7,7 +7,7 @@ Portal web em que **administradores e gestores** cadastram relatórios, decidem 
 | | |
 |---|---|
 | ![Tela de login](docs/screenshots/login.jpg) | ![Relatório com indicador, gráfico de linha e de barras](docs/screenshots/relatorio.jpg) |
-| ![Painel de permissões de um relatório](docs/screenshots/permissoes.jpg) | ![Agendamento e histórico de atualizações](docs/screenshots/atualizacoes.jpg) |
+| ![Liberação de acesso de um relatório, aberta pelo menu Ações da linha](docs/screenshots/permissoes.jpg) | ![Agendamento e histórico de atualizações, no mesmo menu](docs/screenshots/atualizacoes.jpg) |
 
 ## O que ele faz
 
@@ -15,14 +15,14 @@ Portal web em que **administradores e gestores** cadastram relatórios, decidem 
 - **Permissão por grupo e individual.** Um usuário vê um relatório se ele **ou algum grupo dele** tiver acesso (a soma dos dois). Não existe "negar": só liberar e remover.
 - **Relatórios**: cadastrar, editar, ativar e desativar. Um relatório desativado some para todos, até para quem tem acesso.
 - **Atualizações de dados**: agendamento diário ou semanal (hora em UTC), "atualizar agora" e histórico de execuções. Com o provedor de demonstração toda atualização é marcada como **simulado**.
-- **Grupos e usuários**: gestores montam grupos; só administradores criam contas, mudam perfis e excluem. O último administrador não pode ser removido nem rebaixado.
+- **Grupos e usuários**: só administradores criam contas, mudam perfis, montam grupos e excluem. Agendar, atualizar e liberar acesso ficam no menu Ações de cada relatório, com seleção em lote. O último administrador não pode ser removido nem rebaixado.
 - **Auditoria**: mudanças de permissão, de relatórios, de grupos e de usuários ficam registradas (quem, quando, o quê).
 - **Demonstração pública**: há um único login (e-mail e senha) e o perfil vem da conta. Três contas de teste são criadas pela semente (administrador, gestor e usuário, senha `lumen-demo`, listadas na tela de login quando `DEMO_MODE=true`), e os dados voltam ao estado inicial de tempos em tempos.
 
 | Papel | Relatórios | Grupos e permissões | Atualizações e auditoria | Usuários |
 |---|---|---|---|---|
 | Usuário | só os liberados | — | — | — |
-| Gestor | todos | gerencia | gerencia | só lê (para escolher quem liberar) |
+| Gestor | todos | libera acesso (não cria nem edita grupos) | gerencia | só lê (para escolher quem liberar) |
 | Administrador | todos | gerencia | gerencia | gerencia |
 
 ## Arquitetura

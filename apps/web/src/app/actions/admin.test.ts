@@ -97,7 +97,7 @@ describe("groups", () => {
     await createGroup(form({ name: "Logística" }));
 
     expect(apiFetch).toHaveBeenCalledWith("/groups", { method: "POST", body: JSON.stringify({ name: "Logística" }) });
-    expect(revalidatePath).toHaveBeenCalledWith("/admin/groups");
+    expect(revalidatePath).toHaveBeenCalledWith("/admin/users");
   });
 
   it("adds and removes a member", async () => {
@@ -139,7 +139,7 @@ describe("refresh", () => {
     await saveSchedule(form({ reportId: R, frequency: "weekly", hour: "3" }));
 
     expect(apiFetch).toHaveBeenCalledWith(`/reports/${R}/refresh/schedule`, { method: "PUT", body: JSON.stringify({ frequency: "weekly", hour: 3 }) });
-    expect(revalidatePath).toHaveBeenCalledWith("/admin/refresh");
+    expect(revalidatePath).toHaveBeenCalledWith("/admin/reports");
   });
 
   it("rejects an hour outside 0–23 without calling the API", async () => {

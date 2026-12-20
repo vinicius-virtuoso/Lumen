@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Search, X } from "lucide-react";
+import { Plus, Search, UsersRound, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { addGroupMember, createUser, deleteUser, removeGroupMember } from "@/app/actions/admin";
 import { Button } from "@/components/motion/button/base";
@@ -10,6 +10,10 @@ import { FormSelect, type FormSelectOption } from "@/components/ui/form-select";
 import { initials } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ActionForm } from "./action-form";
+import { ActionsMenu } from "./actions-menu";
+import { BulkBar, RowCheck, runBulk } from "./bulk";
+import { ConfirmDialog } from "./confirm-dialog";
+import { GroupsDialog, type GroupRow } from "./groups-dialog";
 import { ConfirmForm } from "./confirm-form";
 import { RoleForm } from "./role-form";
 import { mutedClass, pillClass, tableClass, tdClass, thClass } from "./ui";
@@ -27,7 +31,7 @@ export type UserRow = {
   access: Array<{ id: string; name: string; via: string[] }>;
 };
 
-type Props = { users: UserRow[]; allGroups: Array<{ id: string; name: string }>; roleOptions: FormSelectOption[]; totalReports: number };
+type Props = { users: UserRow[]; allGroups: GroupRow[]; roleOptions: FormSelectOption[]; totalReports: number };
 
 const ROLE_LABEL: Record<Role, string> = { ADMIN: "Administrador", MANAGER: "Gestor", USER: "Usuário" };
 const ROLE_STYLE: Record<Role, string> = {
@@ -184,6 +188,10 @@ export function UsersManager({ users, allGroups, roleOptions, totalReports }: Pr
   const [query, setQuery] = useState("");
   const [role, setRole] = useState<"ALL" | Role>("ALL");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [groupsOpen, setGroupsOpen] = useState(false);
+  const [checked, setChecked] = useState<Set<string>>(new Set());
+  // Which accounts a delete confirmation is about: one row, or the whole selection.
+  const [removing, setRemoving] = useState<UserRow[] | null>(null);
   const rowButtons = useRef(new Map<string, HTMLButtonElement>());
 
   const selected = users.find((user) => user.id === selectedId) ?? null;
@@ -192,6 +200,10 @@ export function UsersManager({ users, allGroups, roleOptions, totalReports }: Pr
     const needle = query.trim().toLowerCase();
     return !needle || user.name.toLowerCase().includes(needle) || user.email.toLowerCase().includes(needle);
   });
+
+  const chosen = shown.filter((user) => checked.has(user.id));
+  const allChecked = shown.length > 0 && shown.every((user) => checked.has(user.id));
+  const toggle = (id: string, on: boolean) => setChecked((prev) => new Set(on ? [...prev, id] : [...prev].filter((value) => value !== id)));
 
   const close = () => {
     const id = selectedId;
@@ -216,8 +228,16 @@ export function UsersManager({ users, allGroups, roleOptions, totalReports }: Pr
             ))}
           </div>
         </div>
-        <NewUser roleOptions={roleOptions} />
+        <div className="flex gap-3">
+          <Button type="button" variant="outline" size="md" onClick={() => setGroupsOpen(true)}>
+            <UsersRound aria-hidden className="size-4" />
+            Grupos
+          </Button>
+          <NewUser roleOptions={roleOptions} />
+        </div>
       </div>
+
+      <BulkBar count={chosen.length} onClear={() => setChecked(new Set())} actions={[{ label: "Excluir", danger: true, run: async () => setRemoving(chosen) }]} />
 
       <section aria-label="Contas" className="rounded-2xl border border-border bg-card p-4 shadow-sm sm:p-6">
         {shown.length === 0 ? (
@@ -227,15 +247,24 @@ export function UsersManager({ users, allGroups, roleOptions, totalReports }: Pr
             <table className={tableClass}>
               <thead>
                 <tr>
+                  <th className={cn(thClass, "w-10")}>
+                    <RowCheck label="Selecionar todos" checked={allChecked} onChange={(on) => setChecked(on ? new Set(shown.map((user) => user.id)) : new Set())} />
+                  </th>
                   <th className={thClass}>Usuário</th>
                   <th className={thClass}>Perfil</th>
                   <th className={cn(thClass, "hidden sm:table-cell")}>Grupos</th>
                   <th className={cn(thClass, "hidden text-right sm:table-cell")}>Relatórios</th>
+                  <th className={thClass}>
+                    <span className="sr-only">Ações</span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {shown.map((user) => (
-                  <tr key={user.id} className="hover:bg-muted/40">
+                  <tr key={user.id} className={cn("hover:bg-muted/40", checked.has(user.id) && "bg-primary/5")}>
+                    <td className={tdClass}>
+                      <RowCheck label={`Selecionar ${user.name}`} checked={checked.has(user.id)} onChange={(on) => toggle(user.id, on)} />
+                    </td>
                     <td className={tdClass}>
                       <button
                         ref={(node) => {
@@ -272,6 +301,15 @@ export function UsersManager({ users, allGroups, roleOptions, totalReports }: Pr
                       )}
                     </td>
                     <td className={cn(tdClass, "hidden text-right tabular-nums text-muted-foreground sm:table-cell")}>{user.seesAll ? `Todos (${totalReports})` : user.access.length}</td>
+                    <td className={cn(tdClass, "text-right")}>
+                      <ActionsMenu
+                        label={`Ações de ${user.name}`}
+                        items={[
+                          { label: "Gerenciar perfil e grupos", onSelect: () => setSelectedId(user.id) },
+                          { label: "Excluir", danger: true, onSelect: () => setRemoving([user]) },
+                        ]}
+                      />
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -279,6 +317,19 @@ export function UsersManager({ users, allGroups, roleOptions, totalReports }: Pr
           </div>
         )}
       </section>
+
+      <GroupsDialog open={groupsOpen} onOpenChange={setGroupsOpen} groups={allGroups} />
+      <ConfirmDialog
+        open={removing !== null}
+        onOpenChange={(next) => !next && setRemoving(null)}
+        title={removing && removing.length === 1 ? `Excluir ${removing[0].name}?` : `Excluir ${removing?.length ?? 0} usuários?`}
+        description="A conta e as liberações individuais são removidas. Isso não pode ser desfeito."
+        confirm="Excluir"
+        onConfirm={async () => {
+          await runBulk(deleteUser, (removing ?? []).map((user) => ({ id: user.id })), "Usuários excluídos");
+          setChecked(new Set());
+        }}
+      />
 
       {selected && <Drawer key={selected.id} user={selected} allGroups={allGroups} roleOptions={roleOptions} totalReports={totalReports} onClose={close} />}
     </div>

@@ -9,8 +9,6 @@ export function navFor(role: Role): NavItem[] {
 
   items.push(
     { href: "/admin/reports", label: "Gerenciar relatórios" },
-    { href: "/admin/groups", label: "Grupos" },
-    { href: "/admin/refresh", label: "Atualizações" },
     { href: "/admin/audit", label: "Auditoria" },
   );
   if (role === "ADMIN") items.push({ href: "/admin/users", label: "Usuários" });
