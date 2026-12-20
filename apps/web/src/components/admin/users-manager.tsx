@@ -2,7 +2,7 @@
 
 import { Plus, Search, UsersRound, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { addGroupMember, createUser, deleteUser, removeGroupMember } from "@/app/actions/admin";
+import { addGroupMember, createUser, deleteUser, grantPermission, removeGroupMember, revokePermission } from "@/app/actions/admin";
 import { Button } from "@/components/motion/button/base";
 import { CenterMorphModal, CenterMorphModalClose, CenterMorphModalContent, CenterMorphModalTrigger } from "@/components/motion/center-morph-modal";
 import { Input } from "@/components/motion/input";
@@ -32,7 +32,7 @@ export type UserRow = {
   access: Array<{ id: string; name: string; via: string[] }>;
 };
 
-type Props = { users: UserRow[]; allGroups: GroupRow[]; roleOptions: FormSelectOption[]; totalReports: number };
+type Props = { users: UserRow[]; allGroups: GroupRow[]; allReports: Array<{ id: string; name: string }>; roleOptions: FormSelectOption[]; totalReports: number };
 
 const ROLE_LABEL: Record<Role, string> = { ADMIN: "Administrador", MANAGER: "Gestor", USER: "Usuário" };
 const ROLE_STYLE: Record<Role, string> = {
@@ -84,7 +84,7 @@ function NewUser({ roleOptions }: { roleOptions: FormSelectOption[] }) {
   );
 }
 
-function Drawer({ user, allGroups, roleOptions, totalReports, onClose }: { user: UserRow; allGroups: Props["allGroups"]; roleOptions: FormSelectOption[]; totalReports: number; onClose: () => void }) {
+function Drawer({ user, allGroups, allReports, roleOptions, totalReports, onClose }: { user: UserRow; allGroups: Props["allGroups"]; allReports: Props["allReports"]; roleOptions: FormSelectOption[]; totalReports: number; onClose: () => void }) {
   const closeButton = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     closeButton.current?.focus();
@@ -96,6 +96,9 @@ function Drawer({ user, allGroups, roleOptions, totalReports, onClose }: { user:
 
   const memberOf = new Set(user.groups.map((group) => group.id));
   const groupOptions = allGroups.filter((group) => !memberOf.has(group.id)).map((group) => ({ value: group.id, label: group.name }));
+
+  const canSee = new Set(user.access.map((report) => report.id));
+  const reportOptions = allReports.filter((report) => !canSee.has(report.id)).map((report) => ({ value: report.id, label: report.name }));
 
   return (
     <>
@@ -159,16 +162,38 @@ function Drawer({ user, allGroups, roleOptions, totalReports, onClose }: { user:
           {user.seesAll ? (
             <p className={mutedClass}>Todos ({totalReports}), pelo perfil de {ROLE_LABEL[user.role].toLowerCase()}.</p>
           ) : user.access.length === 0 ? (
-            <p className={mutedClass}>Nenhum ainda. Libere por grupo ou na tela do relatório.</p>
+            <p className={mutedClass}>Nenhum ainda. Libere por grupo ou escolha um relatório abaixo.</p>
           ) : (
             <ul className="divide-y divide-border/60">
               {user.access.map((report) => (
                 <li key={report.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                  <span>{report.name}</span>
-                  <span className="text-xs text-muted-foreground">{report.via.join(" · ")}</span>
+                  <span className="min-w-0">
+                    {report.name}
+                    <span className="block text-xs text-muted-foreground">{report.via.join(" · ")}</span>
+                  </span>
+                  {report.via.includes("individual") && (
+                    <ActionForm action={revokePermission} resetOnSuccess={false}>
+                      <input type="hidden" name="reportId" value={report.id} />
+                      <input type="hidden" name="targetType" value="user" />
+                      <input type="hidden" name="targetId" value={user.id} />
+                      <Button type="submit" variant="outline" size="sm" aria-label={`Remover acesso individual a ${report.name}`}>
+                        Remover
+                      </Button>
+                    </ActionForm>
+                  )}
                 </li>
               ))}
             </ul>
+          )}
+          {!user.seesAll && reportOptions.length > 0 && (
+            <ActionForm action={grantPermission} className="mt-3 flex items-end gap-3">
+              <input type="hidden" name="targetType" value="user" />
+              <input type="hidden" name="targetId" value={user.id} />
+              <FormSelect label="Liberar um relatório só para ele" name="reportId" options={reportOptions} className="flex-1" />
+              <Button type="submit" size="md">
+                Liberar
+              </Button>
+            </ActionForm>
           )}
         </section>
 
@@ -187,7 +212,7 @@ function Drawer({ user, allGroups, roleOptions, totalReports, onClose }: { user:
   );
 }
 
-export function UsersManager({ users, allGroups, roleOptions, totalReports }: Props) {
+export function UsersManager({ users, allGroups, allReports, roleOptions, totalReports }: Props) {
   const [query, setQuery] = useState("");
   const [role, setRole] = useState<"ALL" | Role>("ALL");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -334,7 +359,7 @@ export function UsersManager({ users, allGroups, roleOptions, totalReports }: Pr
         }}
       />
 
-      {selected && <Drawer key={selected.id} user={selected} allGroups={allGroups} roleOptions={roleOptions} totalReports={totalReports} onClose={close} />}
+      {selected && <Drawer key={selected.id} user={selected} allGroups={allGroups} allReports={allReports} roleOptions={roleOptions} totalReports={totalReports} onClose={close} />}
     </div>
   );
 }
