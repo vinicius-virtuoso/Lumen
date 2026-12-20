@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="apps/web/src/app/icon.svg" width="88" height="88" alt="Logo do Lumen: uma lente com um ponto de luz">
+
 # Lumen
 
 **Os relatórios certos para as pessoas certas.**
