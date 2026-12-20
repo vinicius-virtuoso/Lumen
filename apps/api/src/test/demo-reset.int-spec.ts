@@ -41,6 +41,38 @@ describe("demo reset", () => {
     schedules: (await ctx.db.select().from(refreshSchedules)).length,
   });
 
+  describe("first start with an empty database", () => {
+    it("seeds the demo accounts and reports when nothing is there yet", async () => {
+      await ctx.reset();
+
+      const seeded = await ctx.app.get(DemoResetService).seedIfEmpty();
+
+      expect(seeded).toBe(true);
+      expect((await ctx.db.select({ email: users.email }).from(users)).map((u) => u.email).sort()).toEqual(Object.values(DEMO_ACCOUNTS).map((a) => a.email).sort());
+      expect((await ctx.db.select().from(reports)).length).toBe(DEMO_REPORTS.length);
+    });
+
+    it("leaves a database that already has users alone", async () => {
+      await ctx.reset();
+      await ctx.db.insert(users).values({ name: "Real", email: "real@example.com", passwordHash: "x", role: "ADMIN" });
+
+      const seeded = await ctx.app.get(DemoResetService).seedIfEmpty();
+
+      expect(seeded).toBe(false);
+      expect(await ctx.db.select().from(users)).toHaveLength(1);
+    });
+
+    it("does nothing outside demo mode", async () => {
+      await ctx.reset();
+      process.env.DEMO_MODE = "false";
+
+      const seeded = await ctx.app.get(DemoResetService).seedIfEmpty();
+
+      expect(seeded).toBe(false);
+      expect(await ctx.db.select().from(users)).toHaveLength(0);
+    });
+  });
+
   it("reset restores seeded users, groups, reports and permissions after they were modified", async () => {
     const baseline = await snapshot();
     // vandalise: delete a group, deactivate a report, add a user and a report, promote the demo user

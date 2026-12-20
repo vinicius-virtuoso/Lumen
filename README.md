@@ -126,7 +126,7 @@ Os testes da web renderizam os componentes reais do beUI no jsdom (com `ResizeOb
 2. **Render**: *New → Blueprint* apontando para este repositório (usa `render.yaml`), e preencha `DATABASE_URL` com a string do Neon. A API roda as migrações a cada subida. Confira `https://<seu-serviço>.onrender.com/health`.
 3. **Vercel**: importe o repositório com *Root Directory* `apps/web` (usa `apps/web/vercel.json`) e defina `API_URL=https://<seu-serviço>.onrender.com` e `DEMO_MODE=true`.
 
-No plano gratuito do Render o serviço dorme quando fica parado: o primeiro acesso demora, e o agendamento e o reset da demonstração só rodam enquanto ele está acordado. **Esta versão ainda não foi publicada**: o passo a passo acima não foi testado em Neon, Render e Vercel.
+No plano gratuito do Render o serviço dorme quando fica parado: o primeiro acesso demora, e o agendamento e o reset da demonstração só rodam enquanto ele está acordado. Com `DEMO_MODE=true`, a API **cria as contas e os relatórios de demonstração na primeira subida, se o banco estiver vazio** (um banco que já tem usuários nunca é alterado); depois disso, só o reset periódico recria os dados. **Esta versão ainda não foi publicada**: o passo a passo acima não foi testado em Neon, Render e Vercel.
 
 ## Independência
 
