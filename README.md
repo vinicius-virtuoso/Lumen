@@ -1,23 +1,43 @@
-# Lumen — portal de relatórios com permissões
+<div align="center">
 
-Portal web em que **administradores e gestores** cadastram relatórios, decidem **quem pode ver cada um** (por grupo e por usuário) e acompanham as **atualizações de dados**; cada pessoa vê só o que foi liberado para ela.
+# Lumen
 
-É um projeto de portfólio. A demonstração usa **dados sintéticos** e funciona **sem conta no Power BI, sem Microsoft e sem cartão de crédito**. Um conector para o Power BI está implementado, mas **desligado e não validado** (veja [Power BI](#power-bi-implementado-não-validado)).
+**Os relatórios certos para as pessoas certas.**
 
-| | |
+Portal web em que administradores e gestores cadastram relatórios, decidem quem vê cada um e acompanham as atualizações dos dados. Cada pessoa abre só o que foi liberado para ela.
+
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
+![NestJS 11](https://img.shields.io/badge/NestJS-11-E0234E?logo=nestjs&logoColor=white)
+![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
+![Tailwind v4](https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss&logoColor=white)
+
+[O que ele faz](#o-que-ele-faz) · [Arquitetura](#arquitetura) · [Segurança](#decisões-de-segurança) · [Rodar](#rodando-na-sua-máquina) · [Publicar](#publicar-gratuito-sem-cartão)
+
+![Página inicial do Lumen](docs/screenshots/landing.jpg)
+
+</div>
+
+> **Projeto de portfólio.** A demonstração usa **dados sintéticos** e funciona **sem conta no Power BI, sem Microsoft e sem cartão de crédito**. Há um conector para o Power BI, mas ele está **desligado e nunca foi validado** contra um ambiente real (veja [Power BI](#power-bi-implementado-não-validado)).
+
+## Telas
+
+| Entrar | Relatório |
 |---|---|
-| ![Tela de login](docs/screenshots/login.jpg) | ![Relatório com indicador, gráfico de linha e de barras](docs/screenshots/relatorio.jpg) |
-| ![Liberação de acesso de um relatório, aberta pelo menu Ações da linha](docs/screenshots/permissoes.jpg) | ![Agendamento e histórico de atualizações, no mesmo menu](docs/screenshots/atualizacoes.jpg) |
+| ![Tela de entrada com as contas de teste](docs/screenshots/login.jpg) | ![Relatório com indicador, gráfico de linha e de barras](docs/screenshots/relatorio.jpg) |
+| **Quem vê cada relatório** | **Agendamento e histórico** |
+| ![Janela de acesso de um relatório: grupos e usuários liberados](docs/screenshots/permissoes.jpg) | ![Janela de agendamento com repetição, horário e histórico de execuções](docs/screenshots/atualizacoes.jpg) |
 
 ## O que ele faz
 
 - **Três papéis**: administrador, gestor e usuário.
-- **Permissão por grupo e individual.** Um usuário vê um relatório se ele **ou algum grupo dele** tiver acesso (a soma dos dois). Não existe "negar": só liberar e remover.
+- **Permissão por grupo e individual.** Um usuário vê um relatório se ele **ou algum grupo dele** tiver acesso (a soma dos dois). Não existe "negar": só liberar e remover. Dá para liberar pelo relatório ("Gerenciar acesso") ou pelo usuário (gaveta de detalhes).
 - **Relatórios**: cadastrar, editar, ativar e desativar. Um relatório desativado some para todos, até para quem tem acesso.
 - **Atualizações de dados**: agendamento flexível (a cada X minutos, a cada X horas no minuto escolhido, a cada X dias, diário ou semanal; horários em Brasília), "atualizar agora" e histórico de execuções. Com o provedor de demonstração toda atualização é marcada como **simulado**.
 - **Grupos e usuários**: só administradores criam contas, mudam perfis, montam grupos e excluem. Agendar, atualizar e liberar acesso ficam no menu Ações de cada relatório, com seleção em lote. O último administrador não pode ser removido nem rebaixado.
 - **Auditoria**: mudanças de permissão, de relatórios, de grupos e de usuários ficam registradas (quem, quando, o quê).
-- **Demonstração pública**: há um único login (e-mail e senha) e o perfil vem da conta. Três contas de teste são criadas pela semente (administrador, gestor e usuário, senha `lumen-demo`, listadas na tela de login quando `DEMO_MODE=true`), e os dados voltam ao estado inicial de tempos em tempos.
+- **Página inicial e demonstração pública**: a raiz do site é uma página de apresentação; há um único login (e-mail e senha) e o perfil vem da conta. Três contas de teste são criadas pela semente (administrador, gestor e usuário, senha `lumen-demo`, listadas na tela de login quando `DEMO_MODE=true`), e os dados voltam ao estado inicial de tempos em tempos.
 
 | Papel | Relatórios | Grupos e permissões | Atualizações e auditoria | Usuários |
 |---|---|---|---|---|
@@ -50,7 +70,7 @@ Portal web em que **administradores e gestores** cadastram relatórios, decidem 
 - **Cookies** `httpOnly`, `SameSite=Lax` e `Secure` em produção.
 - **Sem pistas para quem tenta adivinhar**: relatório inexistente e relatório sem permissão respondem exatamente o mesmo 404; um id que não é UUID responde 400.
 - **Limite de tentativas** por IP: 5 logins e 120 requisições por minuto por padrão (`THROTTLE_AUTH_LIMIT`, `THROTTLE_GLOBAL_LIMIT`), `helmet` nos cabeçalhos. `TRUST_PROXY_HOPS` faz o limite contar o IP que o proxy da frente informa. **Na publicação o limite é mais largo** (60 e 1500, no `render.yaml`): todas as chamadas chegam à API pelos servidores da Vercel, então os visitantes dividem poucos IPs. Repassar o IP do visitante pelo front deixaria o limite burlável por quem chamasse a API direto, e as contas da demonstração têm senha pública de qualquer jeito, então o limite não protege nada ali. Com contas reais, o certo seria limitar por conta e por IP.
-- **A API é a autoridade.** O Next só decide para onde mandar a pessoa (redirecionamentos por papel); toda leitura e escrita é autorizada de novo na API. O token só é lido sem checar assinatura no `proxy.ts`, para escolher redirecionamentos; as páginas perguntam à API quem é o usuário.
+- **A API é a autoridade.** O Next só decide para onde mandar a pessoa (redirecionamentos por papel); toda leitura e escrita é autorizada de novo na API. O token só é lido sem checar assinatura no `proxy.ts`, para escolher redirecionamentos; as páginas perguntam à API quem é o usuário. As únicas rotas abertas a quem não entrou são a página inicial (`/`) e o login.
 - **Auditoria** de quem mudou o quê e quando; repetir uma ação que não muda nada (liberar quem já tem acesso) não gera registro. Os registros não têm chave estrangeira, então sobrevivem à exclusão do usuário ou do grupo.
 - **Segredos só por variável de ambiente**; `.env` está no `.gitignore` e `.env.example` não tem valores reais.
 - **Demonstração**: o reset apaga e recria os dados, por isso **recusa rodar** se `DEMO_MODE` não for `true`.
@@ -83,6 +103,8 @@ pnpm --filter @lumen/api dev       # http://localhost:3001  (em um terminal)
 pnpm --filter @lumen/web dev       # http://localhost:3000  (em outro, com as mesmas variáveis)
 ```
 
+Abra `http://localhost:3000`: a página inicial leva à tela de entrada, que lista as contas de teste.
+
 ### Testes
 
 ```bash
@@ -102,7 +124,7 @@ Os testes da web renderizam os componentes reais do beUI no jsdom (com `ResizeOb
 2. **Render**: *New → Blueprint* apontando para este repositório (usa `render.yaml`), e preencha `DATABASE_URL` com a string do Neon. A API roda as migrações a cada subida. Confira `https://<seu-serviço>.onrender.com/health`.
 3. **Vercel**: importe o repositório com *Root Directory* `apps/web` (usa `apps/web/vercel.json`) e defina `API_URL=https://<seu-serviço>.onrender.com` e `DEMO_MODE=true`.
 
-No plano gratuito do Render o serviço dorme quando fica parado: o primeiro acesso demora, e o agendamento e o reset da demonstração só rodam enquanto ele está acordado.
+No plano gratuito do Render o serviço dorme quando fica parado: o primeiro acesso demora, e o agendamento e o reset da demonstração só rodam enquanto ele está acordado. **Esta versão ainda não foi publicada**: o passo a passo acima não foi testado em Neon, Render e Vercel.
 
 ## Independência
 

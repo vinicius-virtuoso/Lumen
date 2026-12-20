@@ -55,7 +55,8 @@ function allowed(role: Role, pathname: string): boolean {
 
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
-  const onLoginPage = pathname === "/login";
+  // The login page and the landing page at / are the only routes a signed-out visitor may open.
+  const onLoginPage = pathname === "/login" || pathname === "/";
 
   let claims = decodeClaims(request.cookies.get(ACCESS_COOKIE)?.value);
   let rotated: TokenPair | null = null;

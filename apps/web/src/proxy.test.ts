@@ -36,6 +36,18 @@ describe("proxy: signed-out visitors", () => {
     expect(response.status).toBe(200);
   });
 
+  it("lets the public landing page at / through", async () => {
+    const response = await proxy(request("/"));
+    expect(response.headers.get("location")).toBeNull();
+    expect(response.status).toBe(200);
+  });
+
+  it("keeps / public even when the stored refresh token is refused", async () => {
+    fetchMock.mockResolvedValue(new Response("{}", { status: 401 }));
+    const response = await proxy(request("/", { lumen_refresh: "revoked" }));
+    expect(response.headers.get("location")).toBeNull();
+  });
+
   it("treats a malformed access token as signed out", async () => {
     expect(redirectTarget(await proxy(request("/reports", { lumen_access: "not-a-jwt" })))).toBe("/login");
   });
