@@ -1,25 +1,25 @@
 "use client";
 
 import { useActionState } from "react";
-import { demoSignIn, signIn } from "@/app/actions/auth";
+import { signIn } from "@/app/actions/auth";
 import { GlassButton, GlassInput } from "@/components/glass";
 
-const DEMO_ROLES = [
-  { role: "ADMIN", label: "Entrar como administrador", hint: "Gerencia usuários, grupos e relatórios" },
-  { role: "MANAGER", label: "Entrar como gestor", hint: "Gerencia relatórios, grupos e atualizações" },
-  { role: "USER", label: "Entrar como usuário", hint: "Vê só os relatórios liberados para ele" },
+// Mirrors the accounts created by the API seed (apps/api/src/db/seed.ts); the web app cannot import from the API.
+const TEST_PASSWORD = "lumen-demo";
+const TEST_ACCOUNTS = [
+  { role: "Administrador", email: "demo.admin@lumen.demo", hint: "Gerencia usuários, grupos e relatórios" },
+  { role: "Gestor", email: "demo.gestor@lumen.demo", hint: "Gerencia relatórios, grupos e atualizações" },
+  { role: "Usuário", email: "demo.usuario@lumen.demo", hint: "Vê só os relatórios liberados para ele" },
 ] as const;
 
 const fieldLabel = "mb-2 block text-sm font-medium text-foreground";
 
 export function LoginForm({ demo }: { demo: boolean }) {
-  const [signInState, signInAction, signingIn] = useActionState(signIn, null);
-  const [demoState, demoAction, enteringDemo] = useActionState(demoSignIn, null);
-  const error = signInState?.error ?? demoState?.error;
+  const [state, action, signingIn] = useActionState(signIn, null);
 
   return (
     <div className="flex flex-col gap-4">
-      <form action={signInAction} className="flex flex-col gap-5">
+      <form action={action} className="flex flex-col gap-5">
         <div>
           <label htmlFor="email" className={fieldLabel}>
             E-mail
@@ -38,26 +38,26 @@ export function LoginForm({ demo }: { demo: boolean }) {
       </form>
 
       <p role="alert" className="min-h-5 text-sm text-ember">
-        {error}
+        {state?.error}
       </p>
 
       {demo && (
         <section aria-labelledby="demo-title" className="border-t border-border pt-6">
           <h2 id="demo-title" className="text-sm font-semibold text-amber-soft">
-            Explorar a demonstração
+            Contas de teste
           </h2>
-          <p className="mt-1 mb-4 text-xs text-muted">Contas de exemplo com dados fictícios, reiniciados de tempos em tempos.</p>
-          <div className="flex flex-col gap-3">
-            {DEMO_ROLES.map(({ role, label, hint }) => (
-              <form key={role} action={demoAction} className="flex flex-col gap-1">
-                <input type="hidden" name="role" value={role} />
-                <GlassButton type="submit" size="md" className="w-full" disabled={enteringDemo}>
-                  {label}
-                </GlassButton>
-                <span className="px-1 text-xs text-muted">{hint}</span>
-              </form>
+          <p className="mt-1 mb-4 text-xs text-muted">
+            Dados fictícios, reiniciados de tempos em tempos. A senha de todas é <code className="text-foreground">{TEST_PASSWORD}</code>.
+          </p>
+          <ul className="flex flex-col gap-3">
+            {TEST_ACCOUNTS.map(({ role, email, hint }) => (
+              <li key={email} className="flex flex-col gap-0.5 text-sm">
+                <span className="font-medium text-foreground">{role}</span>
+                <code className="text-xs text-foreground">{email}</code>
+                <span className="text-xs text-muted">{hint}</span>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       )}
     </div>

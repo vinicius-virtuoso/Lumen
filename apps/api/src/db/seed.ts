@@ -1,4 +1,3 @@
-import { randomBytes } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { Role } from "@lumen/shared";
 import { hashPassword } from "../auth/password";
@@ -14,7 +13,9 @@ import {
   users,
 } from "./schema";
 
-/** Demo accounts have no usable password: they are only reachable through the demo login. */
+/** Shared, public password of the seeded test accounts. They exist only in the demo and in local development. */
+export const DEMO_PASSWORD = "lumen-demo";
+
 export const DEMO_ACCOUNTS: Record<Role, { name: string; email: string }> = {
   ADMIN: { name: "Demo Administrador", email: "demo.admin@lumen.demo" },
   MANAGER: { name: "Demo Gestor", email: "demo.gestor@lumen.demo" },
@@ -48,7 +49,7 @@ export async function seedDemoData(db: Queryable): Promise<void> {
       userIds[role] = existing.id;
       continue;
     }
-    const passwordHash = await hashPassword(randomBytes(32).toString("hex"));
+    const passwordHash = await hashPassword(DEMO_PASSWORD);
     const [created] = await db.insert(users).values({ name, email, passwordHash, role }).returning({ id: users.id });
     userIds[role] = created.id;
   }

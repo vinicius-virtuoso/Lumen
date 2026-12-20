@@ -1,12 +1,11 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { Inject, Injectable, NotFoundException, UnauthorizedException } from "@nestjs/common";
+import { Inject, Injectable, UnauthorizedException } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
 import { Cron, CronExpression } from "@nestjs/schedule";
 import { and, eq, isNull, lt, sql } from "drizzle-orm";
 import { Role } from "@lumen/shared";
 import { DB, Db } from "../db/db.module";
 import { refreshTokens, users } from "../db/schema";
-import { DEMO_ACCOUNTS } from "../db/seed";
 import { hashPassword, verifyPassword } from "./password";
 
 export type TokenPair = { accessToken: string; refreshToken: string };
@@ -37,17 +36,6 @@ export class AuthService {
       : (await verifyPassword(await this.dummyHash, password), false);
     if (!user || !valid) throw new UnauthorizedException("Invalid credentials");
 
-    return this.issueTokens(user.id, user.role, randomUUID());
-  }
-
-  /** Passwordless session for the seeded demo account of a role. Callers must gate on DEMO_MODE. */
-  async demoLogin(role: Role): Promise<TokenPair> {
-    const [user] = await this.db
-      .select()
-      .from(users)
-      .where(sql`lower(${users.email}) = ${DEMO_ACCOUNTS[role].email}`)
-      .limit(1);
-    if (!user) throw new NotFoundException();
     return this.issueTokens(user.id, user.role, randomUUID());
   }
 

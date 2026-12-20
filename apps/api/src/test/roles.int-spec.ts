@@ -2,7 +2,7 @@ import { Controller, Get, UseGuards } from "@nestjs/common";
 import request from "supertest";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { Roles, RolesGuard } from "../auth/roles.guard";
-import { seedDemoData } from "../db/seed";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD, seedDemoData } from "../db/seed";
 import { users } from "../db/schema";
 import { createTestApp, loginAs, TestContext } from "./helpers";
 
@@ -67,27 +67,32 @@ describe("roles and demo accounts", () => {
     await http().get("/_probe/any").expect(401);
   });
 
-  it("POST /auth/demo returns 404 when DEMO_MODE is false", async () => {
+  it.each(["ADMIN", "MANAGER", "USER"] as const)(
+    "the seeded %s account logs in with the shared test password and gets that role",
+    async (role) => {
+      await seedDemoData(ctx.db);
+
+      const login = await http()
+        .post("/auth/login")
+        .send({ email: DEMO_ACCOUNTS[role].email, password: DEMO_PASSWORD })
+        .expect(201);
+      const me = await http().get("/auth/me").set("Authorization", `Bearer ${login.body.accessToken}`).expect(200);
+
+      expect(me.body.role).toBe(role);
+    },
+  );
+
+  it("the seeded accounts reject any other password", async () => {
+    await seedDemoData(ctx.db);
+
+    await http().post("/auth/login").send({ email: DEMO_ACCOUNTS.ADMIN.email, password: "not-the-password" }).expect(401);
+  });
+
+  it("there is no one-click demo login any more", async () => {
+    process.env.DEMO_MODE = "true";
     await seedDemoData(ctx.db);
 
     await http().post("/auth/demo").send({ role: "ADMIN" }).expect(404);
-  });
-
-  it("POST /auth/demo with role 'ADMIN' returns a session whose user has role ADMIN", async () => {
-    process.env.DEMO_MODE = "true";
-    await seedDemoData(ctx.db);
-
-    const demo = await http().post("/auth/demo").send({ role: "ADMIN" }).expect(201);
-    const me = await http().get("/auth/me").set("Authorization", `Bearer ${demo.body.accessToken}`).expect(200);
-
-    expect(me.body.role).toBe("ADMIN");
-  });
-
-  it("POST /auth/demo rejects a role outside ROLES with 400", async () => {
-    process.env.DEMO_MODE = "true";
-    await seedDemoData(ctx.db);
-
-    await http().post("/auth/demo").send({ role: "OWNER" }).expect(400);
   });
 
   it("seedDemoData is idempotent and creates one account per role", async () => {

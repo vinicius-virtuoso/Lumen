@@ -18,7 +18,7 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
-import { demoSignIn, signIn } from "./auth";
+import { signIn } from "./auth";
 
 const fetchMock = vi.fn();
 const pair = { accessToken: "access-1", refreshToken: "refresh-1" };
@@ -80,34 +80,5 @@ describe("signIn", () => {
     const state = await signIn(null, form({ email: "ana@example.com", password: "whatever12345" }));
 
     expect(state?.error).toMatch(/não foi possível/i);
-  });
-});
-
-describe("demoSignIn", () => {
-  it("asks the API for a demo session of the chosen role and goes to /reports", async () => {
-    fetchMock.mockResolvedValue(new Response(JSON.stringify(pair), { status: 201 }));
-
-    await expect(demoSignIn(null, form({ role: "MANAGER" }))).rejects.toThrow("NEXT_REDIRECT:/reports");
-
-    const [url, init] = fetchMock.mock.calls[0];
-    expect(String(url)).toMatch(/\/auth\/demo$/);
-    expect(JSON.parse(init.body)).toEqual({ role: "MANAGER" });
-    expect(written.map((c) => c.name)).toEqual(["lumen_access", "lumen_refresh"]);
-  });
-
-  it("refuses a role that is not one of the three, without calling the API", async () => {
-    const state = await demoSignIn(null, form({ role: "SUPERUSER" }));
-
-    expect(state?.error).toBeTruthy();
-    expect(fetchMock).not.toHaveBeenCalled();
-  });
-
-  it("explains that the demo is off when the API answers 404", async () => {
-    fetchMock.mockResolvedValue(new Response(JSON.stringify({ message: "Not Found" }), { status: 404 }));
-
-    const state = await demoSignIn(null, form({ role: "ADMIN" }));
-
-    expect(state?.error).toMatch(/demonstração/i);
-    expect(written).toHaveLength(0);
   });
 });

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { glassMock } from "@/test/glass-mock";
 
 vi.mock("@/components/glass", () => glassMock);
-vi.mock("@/app/actions/auth", () => ({ signIn: vi.fn(), demoSignIn: vi.fn(), signOut: vi.fn() }));
+vi.mock("@/app/actions/auth", () => ({ signIn: vi.fn(), signOut: vi.fn() }));
 
 import LoginPage from "./page";
 
@@ -13,22 +13,34 @@ afterEach(() => {
 });
 
 describe("login page", () => {
-  it("shows three demo buttons (administrador, gestor, usuário) only when demo mode is on", () => {
+  it("lists the test accounts with their e-mail, role and password only when demo mode is on", () => {
     vi.stubEnv("DEMO_MODE", "true");
 
     render(<LoginPage />);
 
-    expect(screen.getByRole("button", { name: /administrador/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /gestor/i })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /usuário/i })).toBeInTheDocument();
+    for (const email of ["demo.admin@lumen.demo", "demo.gestor@lumen.demo", "demo.usuario@lumen.demo"]) {
+      expect(screen.getByText(email)).toBeInTheDocument();
+    }
+    expect(screen.getByText(/administrador/i)).toBeInTheDocument();
+    expect(screen.getAllByText("lumen-demo").length).toBeGreaterThan(0);
   });
 
-  it("shows no demo buttons when demo mode is off", () => {
+  it("lists no accounts when demo mode is off", () => {
     vi.stubEnv("DEMO_MODE", "false");
 
     render(<LoginPage />);
 
-    expect(screen.queryByRole("button", { name: /administrador|gestor|usuário/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/@lumen\.demo/)).not.toBeInTheDocument();
+    expect(screen.queryByText("lumen-demo")).not.toBeInTheDocument();
+  });
+
+  it("has a single sign-in button, whatever the mode, and no one-click role buttons", () => {
+    vi.stubEnv("DEMO_MODE", "true");
+
+    render(<LoginPage />);
+
+    expect(screen.getAllByRole("button")).toHaveLength(1);
+    expect(screen.getByRole("button", { name: /^entrar$/i })).toBeInTheDocument();
   });
 
   it("always shows the email and password form", () => {

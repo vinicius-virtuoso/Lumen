@@ -1,6 +1,6 @@
 "use server";
 
-import { demoLoginSchema, loginSchema } from "@lumen/shared";
+import { loginSchema } from "@lumen/shared";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { ACCESS_COOKIE, REFRESH_COOKIE, apiUrl } from "@/lib/config";
@@ -34,17 +34,6 @@ export async function signIn(_previous: LoginState, formData: FormData): Promise
 
   return startSession("/auth/login", parsed.data, {
     401: "E-mail ou senha incorretos.",
-    429: "Muitas tentativas seguidas. Aguarde um minuto e tente de novo.",
-  });
-}
-
-/** One-click sessions for the public demo. The API answers 404 unless it runs with DEMO_MODE=true. */
-export async function demoSignIn(_previous: LoginState, formData: FormData): Promise<LoginState> {
-  const parsed = demoLoginSchema.safeParse({ role: formData.get("role") });
-  if (!parsed.success) return { error: "Perfil de demonstração inválido." };
-
-  return startSession("/auth/demo", parsed.data, {
-    404: "A demonstração não está ativada neste ambiente.",
     429: "Muitas tentativas seguidas. Aguarde um minuto e tente de novo.",
   });
 }

@@ -2,7 +2,7 @@ import { SchedulerRegistry } from "@nestjs/schedule";
 import { eq } from "drizzle-orm";
 import request from "supertest";
 import { DemoResetService } from "../demo/demo-reset.service";
-import { DEMO_ACCOUNTS, DEMO_REPORTS, seedDemoData } from "../db/seed";
+import { DEMO_ACCOUNTS, DEMO_PASSWORD, DEMO_REPORTS, seedDemoData } from "../db/seed";
 import {
   groupMembers,
   groups,
@@ -69,7 +69,10 @@ describe("demo reset", () => {
   });
 
   it("reset invalidates existing refresh tokens", async () => {
-    const demo = await request(ctx.app.getHttpServer()).post("/auth/demo").send({ role: "ADMIN" }).expect(201);
+    const demo = await request(ctx.app.getHttpServer())
+      .post("/auth/login")
+      .send({ email: DEMO_ACCOUNTS.ADMIN.email, password: DEMO_PASSWORD })
+      .expect(201);
     expect(await ctx.db.select().from(refreshTokens)).toHaveLength(1);
 
     await ctx.app.get(DemoResetService).reset();

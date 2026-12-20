@@ -6,7 +6,7 @@ Portal web em que **administradores e gestores** cadastram relatórios, decidem 
 
 | | |
 |---|---|
-| ![Login com as três contas de demonstração](docs/screenshots/login.jpg) | ![Relatório com indicador, gráfico de linha e de barras](docs/screenshots/relatorio.jpg) |
+| ![Tela de login](docs/screenshots/login.jpg) | ![Relatório com indicador, gráfico de linha e de barras](docs/screenshots/relatorio.jpg) |
 | ![Painel de permissões de um relatório](docs/screenshots/permissoes.jpg) | ![Agendamento e histórico de atualizações](docs/screenshots/atualizacoes.jpg) |
 
 ## O que ele faz
@@ -17,7 +17,7 @@ Portal web em que **administradores e gestores** cadastram relatórios, decidem 
 - **Atualizações de dados**: agendamento diário ou semanal (hora em UTC), "atualizar agora" e histórico de execuções. Com o provedor de demonstração toda atualização é marcada como **simulado**.
 - **Grupos e usuários**: gestores montam grupos; só administradores criam contas, mudam perfis e excluem. O último administrador não pode ser removido nem rebaixado.
 - **Auditoria**: mudanças de permissão, de relatórios, de grupos e de usuários ficam registradas (quem, quando, o quê).
-- **Demonstração pública**: três botões entram como administrador, gestor ou usuário sem senha, e os dados voltam ao estado inicial de tempos em tempos.
+- **Demonstração pública**: há um único login (e-mail e senha) e o perfil vem da conta. Três contas de teste são criadas pela semente (administrador, gestor e usuário, senha `lumen-demo`, listadas na tela de login quando `DEMO_MODE=true`), e os dados voltam ao estado inicial de tempos em tempos.
 
 | Papel | Relatórios | Grupos e permissões | Atualizações e auditoria | Usuários |
 |---|---|---|---|---|
@@ -44,12 +44,12 @@ Portal web em que **administradores e gestores** cadastram relatórios, decidem 
 
 ## Decisões de segurança
 
-- **Senhas** com Argon2id. As contas de demonstração têm uma senha aleatória descartada: só entram pelo botão, e a rota `POST /auth/demo` responde 404 a menos que `DEMO_MODE=true`.
+- **Senhas** com Argon2id. As três contas de teste têm uma senha **pública** (`lumen-demo`), por isso só existem onde a semente roda: no desenvolvimento local e na demonstração (`DEMO_MODE=true`, que também recria os dados). Em um ambiente real não rode a semente e crie as contas pelo administrador.
 - **Sessão**: token de acesso JWT de 15 minutos e token de renovação opaco que **gira a cada uso**. Reusar um token já girado é tratado como roubo e **revoga a sessão inteira** (família). Só o hash SHA-256 do token fica no banco; os vencidos são apagados por uma rotina diária.
 - **O usuário é relido do banco em cada requisição**: trocar o perfil ou excluir uma conta vale na hora, não só quando o token vence.
 - **Cookies** `httpOnly`, `SameSite=Lax` e `Secure` em produção.
 - **Sem pistas para quem tenta adivinhar**: relatório inexistente e relatório sem permissão respondem exatamente o mesmo 404; um id que não é UUID responde 400.
-- **Limite de tentativas** por IP: 5 logins e 120 requisições por minuto por padrão (`THROTTLE_AUTH_LIMIT`, `THROTTLE_GLOBAL_LIMIT`), `helmet` nos cabeçalhos. `TRUST_PROXY_HOPS` faz o limite contar o IP que o proxy da frente informa. **Na publicação o limite é mais largo** (60 e 1500, no `render.yaml`): todas as chamadas chegam à API pelos servidores da Vercel, então os visitantes dividem poucos IPs. Repassar o IP do visitante pelo front deixaria o limite burlável por quem chamasse a API direto, e as contas da demonstração já têm senha aleatória que ninguém adivinha. Com contas reais, o certo seria limitar por conta e por IP.
+- **Limite de tentativas** por IP: 5 logins e 120 requisições por minuto por padrão (`THROTTLE_AUTH_LIMIT`, `THROTTLE_GLOBAL_LIMIT`), `helmet` nos cabeçalhos. `TRUST_PROXY_HOPS` faz o limite contar o IP que o proxy da frente informa. **Na publicação o limite é mais largo** (60 e 1500, no `render.yaml`): todas as chamadas chegam à API pelos servidores da Vercel, então os visitantes dividem poucos IPs. Repassar o IP do visitante pelo front deixaria o limite burlável por quem chamasse a API direto, e as contas da demonstração têm senha pública de qualquer jeito, então o limite não protege nada ali. Com contas reais, o certo seria limitar por conta e por IP.
 - **A API é a autoridade.** O Next só decide para onde mandar a pessoa (redirecionamentos por papel); toda leitura e escrita é autorizada de novo na API. O token só é lido sem checar assinatura no `proxy.ts`, para escolher redirecionamentos; as páginas perguntam à API quem é o usuário.
 - **Auditoria** de quem mudou o quê e quando; repetir uma ação que não muda nada (liberar quem já tem acesso) não gera registro. Os registros não têm chave estrangeira, então sobrevivem à exclusão do usuário ou do grupo.
 - **Segredos só por variável de ambiente**; `.env` está no `.gitignore` e `.env.example` não tem valores reais.
@@ -78,7 +78,7 @@ pnpm install
 pnpm --filter @lumen/shared build
 set -a; . ./.env; set +a           # a API lê as variáveis do ambiente
 pnpm --filter @lumen/api db:migrate
-pnpm --filter @lumen/api db:seed   # as três contas de demonstração e quatro relatórios de exemplo
+pnpm --filter @lumen/api db:seed   # três contas de teste (senha lumen-demo) e quatro relatórios de exemplo
 pnpm --filter @lumen/api dev       # http://localhost:3001  (em um terminal)
 pnpm --filter @lumen/web dev       # http://localhost:3000  (em outro, com as mesmas variáveis)
 ```
