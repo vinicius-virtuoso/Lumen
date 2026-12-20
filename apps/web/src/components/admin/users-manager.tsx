@@ -8,6 +8,7 @@ import { CenterMorphModal, CenterMorphModalClose, CenterMorphModalContent, Cente
 import { Input } from "@/components/motion/input";
 import { FormSelect, type FormSelectOption } from "@/components/ui/form-select";
 import { initials } from "@/lib/format";
+import { tintFor } from "@/lib/tints";
 import { cn } from "@/lib/utils";
 import { ActionForm } from "./action-form";
 import { ActionsMenu } from "./actions-menu";
@@ -35,15 +36,17 @@ type Props = { users: UserRow[]; allGroups: GroupRow[]; roleOptions: FormSelectO
 
 const ROLE_LABEL: Record<Role, string> = { ADMIN: "Administrador", MANAGER: "Gestor", USER: "Usuário" };
 const ROLE_STYLE: Record<Role, string> = {
-  ADMIN: "bg-primary/10 text-primary",
-  MANAGER: "bg-[color-mix(in_oklch,var(--chart-2)_22%,transparent)] text-foreground",
+  ADMIN: "bg-tint-ice text-tint-ice-ink",
+  MANAGER: "bg-tint-sand text-tint-sand-ink",
   USER: "bg-muted text-muted-foreground",
 };
+
+const chipClass = (name: string) => cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", tintFor(name).bg, tintFor(name).ink);
 
 const RoleBadge = ({ role }: { role: Role }) => <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", ROLE_STYLE[role])}>{ROLE_LABEL[role]}</span>;
 
 const Avatar = ({ name, size = "size-9" }: { name: string; size?: string }) => (
-  <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full bg-muted text-xs font-semibold", size)}>
+  <span aria-hidden className={cn("grid shrink-0 place-items-center rounded-full bg-tint-ice text-tint-ice-ink text-xs font-semibold", size)}>
     {initials(name)}
   </span>
 );
@@ -292,7 +295,7 @@ export function UsersManager({ users, allGroups, roleOptions, totalReports }: Pr
                       ) : (
                         <div className="flex flex-wrap gap-1.5">
                           {user.groups.slice(0, 2).map((group) => (
-                            <span key={group.id} className={pillClass}>
+                            <span key={group.id} className={chipClass(group.name)}>
                               {group.name}
                             </span>
                           ))}

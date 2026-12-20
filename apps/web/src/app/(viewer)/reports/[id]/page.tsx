@@ -43,8 +43,8 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
           <>
             {indicators.length > 0 && (
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-                {indicators.map((widget) => (
-                  <WidgetCard key={widget.title} widget={widget} />
+                {indicators.map((widget, index) => (
+                  <WidgetCard key={widget.title} widget={widget} tint={index} />
                 ))}
               </div>
             )}

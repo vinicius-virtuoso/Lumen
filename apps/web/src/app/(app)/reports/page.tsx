@@ -4,12 +4,13 @@ import Link from "next/link";
 import { PageHeader } from "@/components/admin/ui";
 import { Card, CARD_TARGET_CLASS } from "@/components/motion/card";
 import { apiFetch } from "@/lib/api";
+import { tintAt } from "@/lib/tints";
+import { cn } from "@/lib/utils";
 import type { ReportSummary } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Relatórios" };
 
 // Each report gets its own tint, so a list of similar cards can be told apart at a glance.
-const TINTS = ["var(--chart-1)", "var(--chart-2)", "var(--chart-3)", "var(--chart-4)", "var(--chart-5)"];
 
 const monogram = (name: string) =>
   name
@@ -37,11 +38,7 @@ export default async function ReportsPage() {
               <Card interactive className="relative h-full">
                 <div className="flex flex-col gap-4 px-6">
                   <div className="flex items-start justify-between">
-                    <span
-                      aria-hidden
-                      className="grid size-11 place-items-center rounded-xl text-sm font-bold"
-                      style={{ background: `color-mix(in oklch, ${TINTS[index % TINTS.length]} 18%, transparent)`, color: `color-mix(in oklch, ${TINTS[index % TINTS.length]} 70%, var(--foreground))` }}
-                    >
+                    <span aria-hidden className={cn("grid size-11 place-items-center rounded-xl text-sm font-bold", tintAt(index).bg, tintAt(index).ink)}>
                       {monogram(report.name)}
                     </span>
                     <ArrowUpRight aria-hidden className="size-4 text-muted-foreground" />

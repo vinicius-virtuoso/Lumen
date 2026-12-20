@@ -40,7 +40,7 @@ Portal web em que **administradores e gestores** cadastram relatórios, decidem 
 - **Next.js como BFF.** O navegador nunca fala com a API: o servidor do Next guarda os tokens em cookies `httpOnly`, renova o token de acesso em silêncio (`proxy.ts`) e repassa as chamadas. Isso evita CORS e cookies entre domínios.
 - **Provedor plugável.** `ReportProvider` esconde de onde vem o conteúdo de um relatório e como ele é atualizado. `REPORT_PROVIDER=demo` (padrão) ou `powerbi`. Um valor desconhecido faz a API falhar na subida.
 - **Um único lugar decide o acesso.** `PermissionsService` monta a condição SQL de "quem vê o quê" e a usa na listagem, no detalhe e na visualização.
-- **Interface**: visual de SaaS, claro e limpo, com modo escuro (segue o sistema e tem botão na barra lateral). Os componentes (botões, campos, seletores, tabela, diálogo, avisos, gráficos) vêm do [beUI](https://beui.dev/) (MIT, sobre Tailwind e Motion), copiados para `apps/web/src/components/motion` e `charts`; o que é do projeto (layout, `FormSelect`, textos em português) fica fora dessas pastas.
+- **Interface**: fundo neutro, cartões brancos de cantos arredondados, azul-petróleo como cor principal e pastéis suaves (gelo, areia, sálvia, manteiga) para diferenciar relatórios, perfis e grupos; com modo escuro (segue o sistema e tem botão no menu). Os componentes (botões, campos, seletores, tabela, diálogo, avisos, gráficos) vêm do [beUI](https://beui.dev/) (MIT, sobre Tailwind e Motion), copiados para `apps/web/src/components/motion` e `charts`; o que é do projeto (layout, `FormSelect`, textos em português) fica fora dessas pastas.
 
 ## Decisões de segurança
 

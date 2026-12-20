@@ -8,6 +8,7 @@ import { createReport, grantPermission, revokePermission, runRefresh, setReportA
 import { Button } from "@/components/motion/button/base";
 import { CenterMorphModal, CenterMorphModalClose, CenterMorphModalContent, CenterMorphModalTrigger } from "@/components/motion/center-morph-modal";
 import { Input } from "@/components/motion/input";
+import { tintAt, tintFor } from "@/lib/tints";
 import { cn } from "@/lib/utils";
 import type { RefreshRun, RefreshSchedule } from "@/lib/types";
 import { ActionForm } from "./action-form";
@@ -133,14 +134,21 @@ function List({ rows, selection, onDialog }: { rows: ReportRow[]; selection: Sel
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
+          {rows.map((row, index) => (
             <tr key={row.id} className={cn(row.isActive ? undefined : "opacity-70", selection.selected.has(row.id) && "bg-primary/5")}>
               <td className={tdClass}>
                 <RowCheck label={`Selecionar ${row.name}`} checked={selection.selected.has(row.id)} onChange={(on) => selection.toggle(row.id, on)} />
               </td>
               <td className={tdClass}>
-                <p className="font-medium">{row.name}</p>
-                {row.description && <p className="text-xs text-muted-foreground">{row.description}</p>}
+                <div className="flex items-center gap-3">
+                  <span aria-hidden className={cn("grid size-8 shrink-0 place-items-center rounded-[10px] text-xs font-semibold", tintAt(index).bg, tintAt(index).ink)}>
+                    {row.name.split(/\s+/).filter((word) => word.length > 2).slice(0, 2).map((word) => word[0]!.toUpperCase()).join("") || row.name.slice(0, 2).toUpperCase()}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-medium">{row.name}</p>
+                    {row.description && <p className="text-xs text-muted-foreground">{row.description}</p>}
+                  </div>
+                </div>
               </td>
               <td className={tdClass}>
                 {row.groups.length === 0 && row.users.length === 0 ? (
@@ -148,7 +156,7 @@ function List({ rows, selection, onDialog }: { rows: ReportRow[]; selection: Sel
                 ) : (
                   <div className="flex flex-wrap items-center gap-1.5">
                     {row.groups.slice(0, 2).map((group) => (
-                      <span key={group.id} className={pillClass}>
+                      <span key={group.id} className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium", tintFor(group.name).bg, tintFor(group.name).ink)}>
                         {group.name}
                       </span>
                     ))}

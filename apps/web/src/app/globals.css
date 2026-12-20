@@ -5,25 +5,33 @@
 /* Light by default, dark when <html> has the "dark" class (next-themes). Token names are the ones the beUI components use. */
 :root {
   color-scheme: light;
-  --background: oklch(0.982 0.004 205);
-  --foreground: oklch(0.2 0.02 215);
+  --background: oklch(0.97 0.002 240);
+  --foreground: oklch(0.26 0.02 225);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 215);
-  --muted: oklch(0.962 0.006 205);
-  --muted-foreground: oklch(0.48 0.025 215);
-  --border: oklch(0.915 0.01 205);
+  --card-foreground: oklch(0.26 0.02 225);
+  --muted: oklch(0.955 0.003 240);
+  --muted-foreground: oklch(0.5 0.02 225);
+  --border: oklch(0.925 0.005 225);
   --border-strong: oklch(0.15 0 0 / 0.14);
-  --primary: oklch(0.5 0.1 195);
+  --primary: oklch(0.43 0.07 222);
   --primary-foreground: oklch(0.99 0 0);
   --destructive: oklch(0.57 0.22 27);
   --success: oklch(0.6 0.15 158);
   --warning: oklch(0.7 0.16 70);
   --neon: oklch(80% 0.22 145);
-  --chart-1: oklch(0.52 0.1 195);
+  --chart-1: oklch(0.43 0.07 222);
   --chart-2: oklch(0.76 0.15 75);
-  --chart-3: oklch(0.62 0.18 25);
-  --chart-4: oklch(0.55 0.15 275);
-  --chart-5: oklch(0.6 0.12 150);
+  --chart-3: oklch(0.62 0.16 35);
+  --chart-4: oklch(0.55 0.1 255);
+  --chart-5: oklch(0.6 0.1 150);
+  --tint-ice: oklch(0.92 0.02 215);
+  --tint-ice-ink: oklch(0.35 0.06 220);
+  --tint-sand: oklch(0.91 0.03 60);
+  --tint-sand-ink: oklch(0.4 0.08 50);
+  --tint-sage: oklch(0.92 0.025 145);
+  --tint-sage-ink: oklch(0.42 0.07 150);
+  --tint-butter: oklch(0.93 0.05 95);
+  --tint-butter-ink: oklch(0.46 0.09 90);
   --glass-bg: oklch(99% 0 0 / 0.55);
   --glass-border: oklch(15% 0 0 / 0.08);
   --glass-strong-bg: rgb(255 255 255 / 0.7);
@@ -32,25 +40,33 @@
 
 .dark {
   color-scheme: dark;
-  --background: oklch(0.16 0.015 215);
-  --foreground: oklch(0.97 0.004 205);
-  --card: oklch(0.205 0.017 215);
-  --card-foreground: oklch(0.97 0.004 205);
-  --muted: oklch(0.26 0.018 215);
-  --muted-foreground: oklch(0.74 0.025 205);
-  --border: oklch(0.3 0.02 215);
+  --background: oklch(0.17 0.006 240);
+  --foreground: oklch(0.96 0.003 240);
+  --card: oklch(0.215 0.007 240);
+  --card-foreground: oklch(0.96 0.003 240);
+  --muted: oklch(0.26 0.008 240);
+  --muted-foreground: oklch(0.72 0.012 235);
+  --border: oklch(0.31 0.008 240);
   --border-strong: rgb(255 255 255 / 0.12);
-  --primary: oklch(0.78 0.12 190);
-  --primary-foreground: oklch(0.17 0.03 200);
+  --primary: oklch(0.78 0.09 212);
+  --primary-foreground: oklch(0.18 0.03 220);
   --destructive: oklch(0.68 0.19 25);
   --success: oklch(0.72 0.16 158);
   --warning: oklch(0.8 0.15 75);
   --neon: oklch(80% 0.22 145);
-  --chart-1: oklch(0.78 0.12 190);
+  --chart-1: oklch(0.78 0.09 212);
   --chart-2: oklch(0.82 0.14 80);
-  --chart-3: oklch(0.72 0.16 28);
-  --chart-4: oklch(0.74 0.12 280);
-  --chart-5: oklch(0.76 0.13 150);
+  --chart-3: oklch(0.72 0.14 38);
+  --chart-4: oklch(0.74 0.09 255);
+  --chart-5: oklch(0.76 0.1 150);
+  --tint-ice: oklch(0.3 0.04 215);
+  --tint-ice-ink: oklch(0.86 0.05 210);
+  --tint-sand: oklch(0.32 0.04 55);
+  --tint-sand-ink: oklch(0.88 0.05 60);
+  --tint-sage: oklch(0.31 0.04 148);
+  --tint-sage-ink: oklch(0.87 0.06 148);
+  --tint-butter: oklch(0.33 0.05 95);
+  --tint-butter-ink: oklch(0.9 0.07 95);
   --glass-bg: rgb(28 28 28 / 0.55);
   --glass-border: rgb(255 255 255 / 0.08);
   --glass-strong-bg: rgb(28 28 28 / 0.6);
@@ -73,6 +89,15 @@
   --color-warning: var(--warning);
   --color-neon: var(--neon);
   --color-surface: var(--card);
+  --color-tint-ice: var(--tint-ice);
+  --color-tint-ice-ink: var(--tint-ice-ink);
+  --color-tint-sand: var(--tint-sand);
+  --color-tint-sand-ink: var(--tint-sand-ink);
+  --color-tint-sage: var(--tint-sage);
+  --color-tint-sage-ink: var(--tint-sage-ink);
+  --color-tint-butter: var(--tint-butter);
+  --color-tint-butter-ink: var(--tint-butter-ink);
+  --radius-2xl: 1.25rem;
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -121,8 +146,8 @@ body {
   font-family: var(--font-sans);
   background-color: var(--background);
   background-image:
-    radial-gradient(60rem 40rem at 0% 0%, color-mix(in oklch, var(--primary) 16%, transparent), transparent 65%),
-    radial-gradient(50rem 40rem at 100% 100%, color-mix(in oklch, var(--primary) 11%, transparent), transparent 65%);
+    radial-gradient(60rem 40rem at 0% 0%, color-mix(in oklch, var(--primary) 7%, transparent), transparent 65%),
+    radial-gradient(50rem 40rem at 100% 100%, color-mix(in oklch, var(--primary) 5%, transparent), transparent 65%);
   background-attachment: fixed;
 }
 

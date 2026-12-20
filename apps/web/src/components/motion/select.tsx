@@ -573,7 +573,7 @@ export function SelectContent({ className, children }: SelectContentProps) {
       // sits above or below depending on available space
       className={cn(
         // The same soft shadow as the menus, so floating lists read as one family.
-        "absolute left-0 right-0 z-20 overflow-hidden border border-border bg-background shadow-[0_8px_24px_-8px_rgb(0_0_0/0.16)]",
+        "absolute left-0 right-0 z-20 overflow-hidden border border-border bg-card shadow-[0_8px_24px_-8px_rgb(0_0_0/0.16)]",
         isTop ? "bottom-full" : "top-full",
         className,
       )}
