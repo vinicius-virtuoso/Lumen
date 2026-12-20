@@ -15,13 +15,15 @@ Portal web em que administradores e gestores cadastram relatórios, decidem quem
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)
 ![Tailwind v4](https://img.shields.io/badge/Tailwind-v4-06B6D4?logo=tailwindcss&logoColor=white)
 
+**[Ver a demonstração online](https://lumen-web-lilac.vercel.app)**
+
 [O que ele faz](#o-que-ele-faz) · [Arquitetura](#arquitetura) · [Segurança](#decisões-de-segurança) · [Rodar](#rodando-na-sua-máquina) · [Publicar](#publicar-gratuito-sem-cartão)
 
 ![Página inicial do Lumen](docs/screenshots/landing.jpg)
 
 </div>
 
-> **Projeto de portfólio.** A demonstração usa **dados sintéticos** e funciona **sem conta no Power BI, sem Microsoft e sem cartão de crédito**. Há um conector para o Power BI, mas ele está **desligado e nunca foi validado** contra um ambiente real (veja [Power BI](#power-bi-implementado-não-validado)).
+> **Projeto de portfólio.** A [demonstração online](https://lumen-web-lilac.vercel.app) usa **dados sintéticos** e funciona **sem conta no Power BI, sem Microsoft e sem cartão de crédito**. As contas de teste aparecem na tela de entrada. Há um conector para o Power BI, mas ele está **desligado e nunca foi validado** contra um ambiente real (veja [Power BI](#power-bi-implementado-não-validado)).
 
 ## Telas
 
@@ -126,7 +128,7 @@ Os testes da web renderizam os componentes reais do beUI no jsdom (com `ResizeOb
 2. **Render**: *New → Blueprint* apontando para este repositório (usa `render.yaml`), e preencha `DATABASE_URL` com a string do Neon. A API roda as migrações a cada subida. Confira `https://<seu-serviço>.onrender.com/health`.
 3. **Vercel**: importe o repositório com *Root Directory* `apps/web` (usa `apps/web/vercel.json`) e defina `API_URL=https://<seu-serviço>.onrender.com` e `DEMO_MODE=true`.
 
-No plano gratuito do Render o serviço dorme quando fica parado: o primeiro acesso demora, e o agendamento e o reset da demonstração só rodam enquanto ele está acordado. Com `DEMO_MODE=true`, a API **cria as contas e os relatórios de demonstração na primeira subida, se o banco estiver vazio** (um banco que já tem usuários nunca é alterado); depois disso, só o reset periódico recria os dados. **Esta versão ainda não foi publicada**: o passo a passo acima não foi testado em Neon, Render e Vercel.
+No plano gratuito do Render o serviço dorme quando fica parado: o primeiro acesso demora, e o agendamento e o reset da demonstração só rodam enquanto ele está acordado. Com `DEMO_MODE=true`, a API **cria as contas e os relatórios de demonstração na primeira subida, se o banco estiver vazio** (um banco que já tem usuários nunca é alterado); depois disso, só o reset periódico recria os dados. A demonstração está publicada assim: o banco no Neon, a API no Render (plano gratuito) e o site na Vercel, em [lumen-web-lilac.vercel.app](https://lumen-web-lilac.vercel.app). Como a API dorme, o primeiro acesso depois de um tempo parado leva cerca de 1 minuto.
 
 ## Independência
 
