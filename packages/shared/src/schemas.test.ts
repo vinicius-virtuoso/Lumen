@@ -31,9 +31,19 @@ describe("shared schemas", () => {
     expect(result.success).toBe(false);
   });
 
-  it("scheduleSchema accepts daily and weekly and rejects hourly", () => {
-    expect(scheduleSchema.safeParse({ frequency: "daily", hour: 6 }).success).toBe(true);
+  it("scheduleSchema keeps daily and weekly working with the old shape and fills the new fields", () => {
+    expect(scheduleSchema.parse({ frequency: "daily", hour: 6 })).toEqual({ frequency: "daily", hour: 6, minute: 0, interval: 1 });
     expect(scheduleSchema.safeParse({ frequency: "weekly", hour: 6 }).success).toBe(true);
     expect(scheduleSchema.safeParse({ frequency: "hourly", hour: 6 }).success).toBe(false);
+  });
+
+  it("scheduleSchema accepts minutes, hours and days with their own limits", () => {
+    expect(scheduleSchema.safeParse({ frequency: "minutes", interval: 5 }).success).toBe(true);
+    expect(scheduleSchema.safeParse({ frequency: "minutes", interval: 4 }).success).toBe(false);
+    expect(scheduleSchema.safeParse({ frequency: "hours", interval: 1, minute: 59 }).success).toBe(true);
+    expect(scheduleSchema.safeParse({ frequency: "hours", interval: 1, minute: 60 }).success).toBe(false);
+    expect(scheduleSchema.safeParse({ frequency: "days", interval: 60, hour: 3, minute: 30 }).success).toBe(true);
+    expect(scheduleSchema.safeParse({ frequency: "days", interval: 61 }).success).toBe(false);
+    expect(scheduleSchema.safeParse({ frequency: "daily", interval: 2 }).success).toBe(false);
   });
 });

@@ -2,14 +2,12 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/admin/ui";
 import { ReportsManager, type ReportRow } from "@/components/admin/reports-manager";
 import { apiFetch } from "@/lib/api";
-import { brasiliaHour } from "@/lib/format";
+import { describeSchedule } from "@/lib/format";
 import { requireRole } from "@/lib/guard";
-import type { AdminUser, Group, RefreshSchedule, RefreshState, ReportPermissions, ReportSummary } from "@/lib/types";
+import type { AdminUser, Group, RefreshState, ReportPermissions, ReportSummary } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Gerenciar relatórios" };
 
-const describe = (schedule: RefreshSchedule) =>
-  `${schedule.frequency === "daily" ? "Diária" : "Semanal"} às ${brasiliaHour(schedule.hour)}:00 (Brasília)`;
 
 export default async function AdminReportsPage() {
   await requireRole("ADMIN", "MANAGER");
@@ -31,7 +29,7 @@ export default async function AdminReportsPage() {
       groups: permissions.groups,
       users: permissions.users.map((user) => ({ id: user.id, name: user.name, detail: user.email })),
       schedule: refresh.schedule,
-      scheduleText: refresh.schedule ? describe(refresh.schedule) : null,
+      scheduleText: refresh.schedule ? describeSchedule(refresh.schedule) : null,
       runs: refresh.runs,
     };
   });

@@ -4,17 +4,12 @@ import { clearSchedule, grantPermission, revokePermission, runRefresh, saveSched
 import { AnimatedBadge } from "@/components/motion/animated-badge";
 import { Button } from "@/components/motion/button/base";
 import { FormSelect } from "@/components/ui/form-select";
-import { brasiliaHour, formatDateTime } from "@/lib/format";
+import { formatDateTime } from "@/lib/format";
 import type { RefreshRun, RefreshSchedule } from "@/lib/types";
 import { ActionForm } from "./action-form";
 import { Dialog } from "./dialog";
-import { ScheduleHour } from "./schedule-hour";
+import { ScheduleFields } from "./schedule-fields";
 import { mutedClass } from "./ui";
-
-const FREQUENCIES = [
-  { value: "daily", label: "Diária" },
-  { value: "weekly", label: "Semanal" },
-];
 
 type Named = { id: string; name: string; detail?: string };
 
@@ -24,11 +19,10 @@ export function ScheduleDialog({ open, onOpenChange, reportId, name, schedule, s
       <p className={schedule ? "text-sm font-medium" : mutedClass}>{scheduleText ?? "Sem agendamento."}</p>
       {schedule && <p className="mt-0.5 text-xs text-muted-foreground">Próxima execução: {formatDateTime(schedule.nextRunAt)}</p>}
 
-      <ActionForm action={saveSchedule} resetOnSuccess={false} className="mt-5 flex flex-wrap items-start gap-3">
+      <ActionForm action={saveSchedule} resetOnSuccess={false} className="mt-5 flex flex-col gap-5">
         <input type="hidden" name="reportId" value={reportId} />
-        <FormSelect label="Frequência" name="frequency" defaultValue={schedule?.frequency ?? "daily"} options={FREQUENCIES} className="w-40" />
-        <ScheduleHour defaultValue={schedule ? Number(brasiliaHour(schedule.hour)) : 3} />
-        <div className="self-end">
+        <ScheduleFields schedule={schedule} />
+        <div>
           <Button type="submit" variant="outline" size="md">
             Salvar agendamento
           </Button>

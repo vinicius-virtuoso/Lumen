@@ -138,8 +138,23 @@ describe("refresh", () => {
   it("saves a schedule converting the Brasília hour to the UTC the API stores", async () => {
     await saveSchedule(form({ reportId: R, frequency: "weekly", hour: "3" }));
 
-    expect(apiFetch).toHaveBeenCalledWith(`/reports/${R}/refresh/schedule`, { method: "PUT", body: JSON.stringify({ frequency: "weekly", hour: 6 }) });
+    expect(apiFetch).toHaveBeenCalledWith(`/reports/${R}/refresh/schedule`, { method: "PUT", body: JSON.stringify({ frequency: "weekly", hour: 6, minute: 0, interval: 1 }) });
     expect(revalidatePath).toHaveBeenCalledWith("/admin/reports");
+  });
+
+  it("saves every N minutes without converting an hour, and a time-of-day schedule with its minute", async () => {
+    await saveSchedule(form({ reportId: R, frequency: "minutes", interval: "15", hour: "9" }));
+    expect(apiFetch).toHaveBeenLastCalledWith(`/reports/${R}/refresh/schedule`, { method: "PUT", body: JSON.stringify({ frequency: "minutes", hour: 0, minute: 0, interval: 15 }) });
+
+    await saveSchedule(form({ reportId: R, frequency: "days", interval: "3", hour: "21", minute: "45" }));
+    expect(apiFetch).toHaveBeenLastCalledWith(`/reports/${R}/refresh/schedule`, { method: "PUT", body: JSON.stringify({ frequency: "days", hour: 0, minute: 45, interval: 3 }) });
+  });
+
+  it("says the allowed interval when it is out of range, without calling the API", async () => {
+    const result = await saveSchedule(form({ reportId: R, frequency: "minutes", interval: "2" }));
+
+    expect(result).toEqual({ ok: false, error: "Use um intervalo de 5 a 720." });
+    expect(apiFetch).not.toHaveBeenCalled();
   });
 
   it("rejects an hour outside 0–23 without calling the API", async () => {

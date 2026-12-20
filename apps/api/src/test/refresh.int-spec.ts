@@ -13,8 +13,8 @@ describe("refresh schedules and runs", () => {
   const auth = (token: string) => ({ Authorization: `Bearer ${token}` });
   const addReport = async (name: string, isActive = true) =>
     (await ctx.db.insert(reports).values({ name, isActive }).returning())[0];
-  const addSchedule = (reportId: string, nextRunAt: Date, frequency: "daily" | "weekly" = "daily", hour = 6) =>
-    ctx.db.insert(refreshSchedules).values({ reportId, frequency, hour, nextRunAt });
+  const addSchedule = (reportId: string, nextRunAt: Date, frequency: "daily" | "weekly" | "minutes" | "hours" | "days" = "daily", hour = 6, extra: { minute?: number; interval?: number } = {}) =>
+    ctx.db.insert(refreshSchedules).values({ reportId, frequency, hour, nextRunAt, ...extra });
   const runsOf = (reportId: string) => ctx.db.select().from(refreshRuns).where(eq(refreshRuns.reportId, reportId));
   const nextRunOf = async (reportId: string) =>
     (await ctx.db.select().from(refreshSchedules).where(eq(refreshSchedules.reportId, reportId)))[0].nextRunAt;
@@ -80,6 +80,18 @@ describe("refresh schedules and runs", () => {
       expect((await nextRunOf(weekly.id)).toISOString()).toBe("2026-12-24T06:00:00.000Z");
     });
 
+    it("after a run every N minutes or hours the next run is the next slot of that step after now", async () => {
+      const minutes = await addReport("Minutes");
+      const hours = await addReport("Hours");
+      await addSchedule(minutes.id, new Date("2026-12-19T11:50:00Z"), "minutes", 0, { interval: 15 });
+      await addSchedule(hours.id, new Date("2026-12-19T06:30:00Z"), "hours", 0, { minute: 30, interval: 6 });
+
+      expect(await ctx.app.get(SchedulerService).tick(NOW)).toBe(2);
+
+      expect((await nextRunOf(minutes.id)).toISOString()).toBe("2026-12-19T12:05:00.000Z");
+      expect((await nextRunOf(hours.id)).toISOString()).toBe("2026-12-19T12:30:00.000Z");
+    });
+
     it("scheduled runs are recorded as scheduled and simulated with the demo provider", async () => {
       const report = await addReport("Auto");
       await addSchedule(report.id, new Date("2026-12-19T06:00:00Z"));
@@ -117,6 +129,27 @@ describe("refresh schedules and runs", () => {
       expect(next.getUTCMinutes()).toBe(0);
       expect(next.getTime()).toBeGreaterThan(before);
       expect(next.getTime() - before).toBeLessThanOrEqual(24 * 60 * 60 * 1000);
+    });
+
+    it("PUT schedule accepts every N minutes, every N hours at a minute and every N days, and returns them", async () => {
+      const manager = await loginAs(ctx, "MANAGER");
+      const report = await addReport("Flex");
+      const put = (body: object) => http().put(`/reports/${report.id}/refresh/schedule`).set(auth(manager.token)).send(body);
+
+      const minutes = await put({ frequency: "minutes", interval: 10 }).expect(200);
+      expect(minutes.body).toMatchObject({ frequency: "minutes", interval: 10 });
+      expect(new Date(minutes.body.nextRunAt).getTime() - Date.now()).toBeGreaterThan(9 * 60_000);
+
+      const hours = await put({ frequency: "hours", interval: 1, minute: 20 }).expect(200);
+      expect(hours.body).toMatchObject({ frequency: "hours", interval: 1, minute: 20 });
+      expect(new Date(hours.body.nextRunAt).getUTCMinutes()).toBe(20);
+
+      const days = await put({ frequency: "days", interval: 3, hour: 4, minute: 45 }).expect(200);
+      expect(days.body).toMatchObject({ frequency: "days", interval: 3, hour: 4, minute: 45 });
+      expect(new Date(days.body.nextRunAt).getUTCHours()).toBe(4);
+      expect(new Date(days.body.nextRunAt).getUTCMinutes()).toBe(45);
+
+      await put({ frequency: "minutes", interval: 1 }).expect(400);
     });
 
     it("PUT schedule rejects hourly frequency and out-of-range hours with 400", async () => {

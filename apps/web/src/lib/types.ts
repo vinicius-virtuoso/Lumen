@@ -30,7 +30,9 @@ export type RefreshRun = {
   trigger: "manual" | "scheduled";
   message: string | null;
 };
-export type RefreshSchedule = { reportId: string; frequency: "daily" | "weekly"; hour: number; nextRunAt: string };
+export type ScheduleFrequency = "minutes" | "hours" | "days" | "daily" | "weekly";
+/** hour is UTC; minute and interval have the meaning given by the frequency (see SCHEDULE_LIMITS in @lumen/shared). */
+export type RefreshSchedule = { reportId: string; frequency: ScheduleFrequency; hour: number; minute: number; interval: number; nextRunAt: string };
 export type RefreshState = { schedule: RefreshSchedule | null; runs: RefreshRun[] };
 
 export type AuditEntry = {

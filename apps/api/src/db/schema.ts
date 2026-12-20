@@ -14,7 +14,7 @@ import {
 } from "drizzle-orm/pg-core";
 
 export const userRole = pgEnum("user_role", ["ADMIN", "MANAGER", "USER"]);
-export const refreshFrequency = pgEnum("refresh_frequency", ["daily", "weekly"]);
+export const refreshFrequency = pgEnum("refresh_frequency", ["daily", "weekly", "minutes", "hours", "days"]);
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
@@ -83,6 +83,9 @@ export const refreshSchedules = pgTable("refresh_schedules", {
   reportId: uuid("report_id").primaryKey().references(() => reports.id, { onDelete: "cascade" }),
   frequency: refreshFrequency("frequency").notNull(),
   hour: integer("hour").notNull(),
+  minute: integer("minute").notNull().default(0),
+  /** Every N minutes / hours / days, depending on the frequency; 1 for daily and weekly. */
+  interval: integer("interval_value").notNull().default(1),
   nextRunAt: timestamp("next_run_at", { withTimezone: true }).notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

@@ -1,15 +1,29 @@
-const DAY_MS = 24 * 60 * 60 * 1000;
+import type { ScheduleInput } from "@lumen/shared";
 
-/** The first run at `hour`:00 UTC strictly after `now`. */
-export function firstRunAt(now: Date, hour: number): Date {
-  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hour);
-  return new Date(today > now.getTime() ? today : today + DAY_MS);
+const MIN_MS = 60 * 1000;
+const HOUR_MS = 60 * MIN_MS;
+const DAY_MS = 24 * HOUR_MS;
+
+/** What decides when a schedule fires (the columns of a refresh_schedules row). */
+export type ScheduleSpec = Pick<ScheduleInput, "frequency" | "hour" | "minute" | "interval">;
+
+const stepOf = (spec: ScheduleSpec) =>
+  ({ minutes: spec.interval * MIN_MS, hours: spec.interval * HOUR_MS, days: spec.interval * DAY_MS, daily: DAY_MS, weekly: 7 * DAY_MS })[spec.frequency];
+
+/**
+ * The first run strictly after `now`.
+ * minutes: one interval from now. hours: the next hh:`minute` slot. days, daily, weekly: the next `hour`:`minute` UTC.
+ */
+export function firstRunAt(now: Date, spec: ScheduleSpec): Date {
+  if (spec.frequency === "minutes") return new Date(now.getTime() + stepOf(spec));
+  const hourly = spec.frequency === "hours";
+  const slot = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hourly ? now.getUTCHours() : spec.hour, spec.minute);
+  return new Date(slot > now.getTime() ? slot : slot + (hourly ? HOUR_MS : DAY_MS));
 }
 
-/** The next slot after `now`, stepping from the slot that was due so the hour never drifts. */
-export function advance(due: Date, frequency: "daily" | "weekly", now: Date): Date {
-  const step = (frequency === "daily" ? 1 : 7) * DAY_MS;
-  let next = due.getTime() + step;
-  while (next <= now.getTime()) next += step;
-  return new Date(next);
+/** The next slot after `now`, stepping from the slot that was due so the time of day never drifts. */
+export function advance(due: Date, spec: ScheduleSpec, now: Date): Date {
+  const step = stepOf(spec);
+  const missed = Math.floor((now.getTime() - due.getTime()) / step) + 1;
+  return new Date(due.getTime() + Math.max(1, missed) * step);
 }

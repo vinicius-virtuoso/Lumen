@@ -241,7 +241,7 @@ describe("report management page", () => {
       "/groups": [{ id: "g1", name: "Comercial", members: [] }],
       "/users": [],
       [`/reports/${R}/permissions`]: { groups: [{ id: "g1", name: "Comercial" }], users: [] },
-      [`/reports/${R}/refresh`]: { schedule: { reportId: R, frequency: "daily", hour: 6, nextRunAt: "2026-12-21T06:00:00.000Z" }, runs: [] },
+      [`/reports/${R}/refresh`]: { schedule: { reportId: R, frequency: "daily", hour: 6, minute: 0, interval: 1, nextRunAt: "2026-12-21T06:00:00.000Z" }, runs: [] },
     });
 
     render(await AdminReportsPage());

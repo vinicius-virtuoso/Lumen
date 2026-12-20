@@ -38,10 +38,27 @@ export const permissionTargetSchema = z.object({
   targetId: z.string().uuid(),
 });
 
-export const scheduleSchema = z.object({
-  frequency: z.enum(["daily", "weekly"]),
-  hour: z.number().int().min(0).max(23),
-});
+/** Allowed interval per frequency: minutes (every N min), hours (every N h at minute M), days (every N days at hh:mm). */
+export const SCHEDULE_LIMITS = {
+  minutes: { min: 5, max: 720 },
+  hours: { min: 1, max: 48 },
+  days: { min: 1, max: 60 },
+  daily: { min: 1, max: 1 },
+  weekly: { min: 1, max: 1 },
+} as const;
+
+export const scheduleSchema = z
+  .object({
+    frequency: z.enum(["minutes", "hours", "days", "daily", "weekly"]),
+    /** UTC hour; ignored by "minutes" and "hours". */
+    hour: z.number().int().min(0).max(23).default(0),
+    minute: z.number().int().min(0).max(59).default(0),
+    interval: z.number().int().min(1).default(1),
+  })
+  .superRefine((value, ctx) => {
+    const { min, max } = SCHEDULE_LIMITS[value.frequency];
+    if (value.interval < min || value.interval > max) ctx.addIssue({ code: "custom", path: ["interval"], message: `interval must be between ${min} and ${max}` });
+  });
 
 export type LoginInput = z.infer<typeof loginSchema>;
 export type CreateUserInput = z.infer<typeof createUserSchema>;

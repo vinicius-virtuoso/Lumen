@@ -31,7 +31,7 @@ export class RefreshService {
 
   async setSchedule(reportId: string, input: ScheduleInput): Promise<RefreshScheduleRecord> {
     await this.findReport(reportId);
-    const values = { frequency: input.frequency, hour: input.hour, nextRunAt: firstRunAt(new Date(), input.hour), updatedAt: new Date() };
+    const values = { frequency: input.frequency, hour: input.hour, minute: input.minute, interval: input.interval, nextRunAt: firstRunAt(new Date(), input), updatedAt: new Date() };
     const [schedule] = await this.db
       .insert(refreshSchedules)
       .values({ reportId, ...values })

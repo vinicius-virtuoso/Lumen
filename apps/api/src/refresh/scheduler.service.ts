@@ -28,7 +28,7 @@ export class SchedulerService {
       // Claim the due slot by moving nextRunAt; only one concurrent tick can win this update.
       const claimed = await this.db
         .update(refreshSchedules)
-        .set({ nextRunAt: advance(schedule.nextRunAt, schedule.frequency, now), updatedAt: new Date() })
+        .set({ nextRunAt: advance(schedule.nextRunAt, schedule, now), updatedAt: new Date() })
         .where(and(eq(refreshSchedules.reportId, schedule.reportId), eq(refreshSchedules.nextRunAt, schedule.nextRunAt)))
         .returning({ reportId: refreshSchedules.reportId });
       if (claimed.length === 0) continue;

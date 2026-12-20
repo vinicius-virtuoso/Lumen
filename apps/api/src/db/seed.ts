@@ -100,7 +100,7 @@ export async function seedDemoData(db: Queryable): Promise<void> {
         reportId: reportIds.get(s.key)!,
         frequency: s.frequency,
         hour: s.hour,
-        nextRunAt: firstRunAt(new Date(), s.hour),
+        nextRunAt: firstRunAt(new Date(), { frequency: s.frequency, hour: s.hour, minute: 0, interval: 1 }),
       })),
     )
     .onConflictDoNothing();
