@@ -204,7 +204,10 @@ export default async function LandingPage() {
 
       <footer className="border-t border-border py-8">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 text-sm text-muted-foreground sm:px-6">
-          <span>Lumen · projeto de portfólio com dados fictícios.</span>
+          <span>
+            Lumen · projeto de portfólio com dados fictícios, por{" "}
+            <a href="https://viniciusvirtuoso.com" className="underline underline-offset-4 hover:text-foreground">Vinicius Virtuoso</a>.
+          </span>
           <a href={REPO} className="transition-colors hover:text-foreground">Código no GitHub</a>
         </div>
       </footer>
